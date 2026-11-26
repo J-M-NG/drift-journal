@@ -1,0 +1,99 @@
+/**
+ * Provider-agnostic daily signal snapshot schema and helpers.
+ * Phase 1 uses mock/editable snapshots; Phase 2 plugs in live OAuth/sync adapters.
+ */
+
+export function createEmptySignals(date) {
+  return {
+    date,
+    google: {
+      meetingsCount: 0,
+      meetingHours: 0,
+      events: [],
+      bookings: []
+    },
+    spotify: {
+      listeningMinutes: 0,
+      topVibe: 'quiet',
+      artists: []
+    },
+    health: {
+      sleepHours: 7.5,
+      workout: '',
+      steps: 4000
+    }
+  };
+}
+
+export function normaliseSignals(raw, fallbackDate = '2026-11-26') {
+  const base = createEmptySignals(raw?.date || fallbackDate);
+  const google = raw?.google || {};
+  const spotify = raw?.spotify || {};
+  const health = raw?.health || {};
+
+  return {
+    date: String(raw?.date || base.date),
+    google: {
+      meetingsCount: Math.max(0, Number(google.meetingsCount) || 0),
+      meetingHours: Math.max(0, Number(google.meetingHours) || 0),
+      events: toStringList(google.events),
+      bookings: toStringList(google.bookings)
+    },
+    spotify: {
+      listeningMinutes: Math.max(0, Number(spotify.listeningMinutes) || 0),
+      topVibe: String(spotify.topVibe || 'quiet').trim() || 'quiet',
+      artists: toStringList(spotify.artists)
+    },
+    health: {
+      sleepHours: clampNumber(Number(health.sleepHours), 0, 24, 7.5),
+      workout: String(health.workout || '').trim(),
+      steps: Math.max(0, Math.round(Number(health.steps) || 0))
+    }
+  };
+}
+
+export function describeSignalsPlainly(signals) {
+  const s = normaliseSignals(signals);
+  const parts = [];
+
+  if (s.google.meetingsCount > 0) {
+    const meetingLabel = s.google.meetingsCount === 1 ? '1 meeting' : `${s.google.meetingsCount} meetings`;
+    parts.push(`${meetingLabel} (${s.google.meetingHours}h)`);
+  } else {
+    parts.push('a meeting-free calendar');
+  }
+
+  if (s.google.bookings.length > 0) {
+    parts.push(s.google.bookings[0]);
+  } else if (s.google.events.length > 0) {
+    parts.push(s.google.events[0]);
+  }
+
+  if (s.health.workout) {
+    parts.push(s.health.workout.toLowerCase());
+  }
+
+  if (s.spotify.listeningMinutes > 0) {
+    parts.push(`${s.spotify.listeningMinutes} min of ${s.spotify.topVibe} listening`);
+  }
+
+  return parts.join(', ');
+}
+
+function toStringList(value) {
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item).trim()).filter(Boolean);
+  }
+  if (typeof value === 'string') {
+    return value
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+  return [];
+}
+
+function clampNumber(value, min, max, fallback) {
+  if (Number.isNaN(value)) return fallback;
+  return Math.min(max, Math.max(min, value));
+}

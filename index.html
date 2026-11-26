@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Drift: low-effort daily journal</title>
+    <link rel="stylesheet" href="/static/ui-kit/ui-kit.css">
+    <link rel="stylesheet" href="/static/project.css">
+  </head>
+  <body>
+    <div class="jm-page">
+      <a class="jm-skip-link" href="#main">Skip to main content</a>
+
+      <header class="jm-header">
+        <div class="jm-header__inner">
+          <a class="jm-header__name" href="#today" data-nav-view="today">Drift</a>
+          <nav class="jm-header__nav" aria-label="Primary">
+            <ul>
+              <li><a href="#today" data-nav-view="today" aria-current="page">Today</a></li>
+              <li><a href="#past-days" data-nav-view="past-days">Past days</a></li>
+              <li><a href="#looking-back" data-nav-view="looking-back">Looking back</a></li>
+              <li>
+                <button
+                  type="button"
+                  class="jm-button jm-button--secondary"
+                  data-jm-dialog-open="calendar-dialog"
+                >Calendar</button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  class="jm-button jm-button--secondary"
+                  id="theme-toggle"
+                  aria-pressed="false"
+                >Dark theme</button>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </header>
+
+      <main id="main" class="jm-container">
+        <div id="app-root" aria-live="polite"></div>
+      </main>
+
+      <footer class="jm-footer">
+        <div class="jm-footer__inner">
+          <p class="jm-secondary-text">
+            Drift Phase 1 Demo Mode: all entries stay in your browser localStorage.
+          </p>
+        </div>
+      </footer>
+    </div>
+
+    <dialog class="jm-dialog" id="calendar-dialog" aria-labelledby="calendar-dialog-title">
+      <div class="jm-dialog__header">
+        <h2 class="jm-dialog__title" id="calendar-dialog-title">Month calendar</h2>
+        <form method="dialog">
+          <button class="jm-dialog__close" type="submit">Close</button>
+        </form>
+      </div>
+      <div class="jm-dialog__body" id="calendar-dialog-body"></div>
+    </dialog>
+
+    <dialog class="jm-dialog" id="photo-lightbox" aria-labelledby="photo-lightbox-title">
+      <div class="jm-dialog__header">
+        <h2 class="jm-dialog__title" id="photo-lightbox-title">Daily photo moment</h2>
+        <form method="dialog">
+          <button class="jm-dialog__close" type="submit">Close</button>
+        </form>
+      </div>
+      <div class="jm-dialog__body jm-stack" id="photo-lightbox-body"></div>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,273 @@
+import { DEMO_SNAP_IMAGES, EVENING_TAG_OPTIONS, TODAY_DATE } from '../data/sample-days.js';
+import { bindSignalEditor, renderSignalEditor } from '../components/signal-editor.js';
+import { formatCurrentTime24h, generateRandomPingTime, readAndResizeImage } from '../services/photo-ping.js';
+import { escapeHtml, formatDayHeading } from '../utils/dates.js';
+
+export function renderTodayView(container, store, { openPhotoLightbox }) {
+  const state = store.getState();
+  const day = store.ensureDay(state.activeDate);
+  const isToday = day.date === TODAY_DATE;
+  const statusWord = day.savedAt ? 'Saved' : 'Not saved yet';
+  const statusClass = day.savedAt ? 'jm-tag--success' : 'jm-tag--info';
+  const sourceLabel = day.promptSource === 'gemini' ? 'Gemini Flash-Lite' : 'Offline fallback';
+
+  container.innerHTML = `
+    <div class="jm-stack jm-stack--loose drift-notebook">
+      ${
+        state.statusBanner
+          ? `<div class="jm-banner jm-banner--${escapeHtml(state.statusBanner.variant || 'info')}" role="alert">
+               <p class="jm-banner__title">${escapeHtml(state.statusBanner.title)}</p>
+               <p>${escapeHtml(state.statusBanner.body)}</p>
+             </div>`
+          : ''
+      }
+
+      <header class="jm-stack jm-stack--tight">
+        <div class="jm-cluster">
+          <span class="jm-tag ${statusClass}">${statusWord}</span>
+          <span class="jm-tag">${escapeHtml(sourceLabel)}</span>
+          ${isToday ? '<span class="jm-secondary-text">Demo Mode</span>' : ''}
+        </div>
+        <h1>${escapeHtml(formatDayHeading(day.date))}</h1>
+        <p class="drift-snapshot">${escapeHtml(day.daySnapshot)}</p>
+      </header>
+
+      ${renderSignalEditor(day, store, state.isGeneratingPrompts)}
+
+      <section class="jm-stack jm-stack--loose" aria-label="Tap check-in">
+        ${(day.prompts || [])
+          .map((prompt) => {
+            const selected = Array.isArray(day.answers?.[prompt.id]) ? day.answers[prompt.id] : [];
+            return `
+              <fieldset class="jm-fieldset">
+                <legend class="jm-label jm-label--large">${escapeHtml(prompt.question)}</legend>
+                <div class="jm-hint">${prompt.mode === 'multi' ? 'Pick as many as fit.' : 'Pick one.'}</div>
+                <div class="jm-chip-group" role="group" aria-label="${escapeHtml(prompt.question)}">
+                  ${(prompt.options || [])
+                    .map((option) => {
+                      const pressed = selected.includes(option);
+                      return `
+                        <button
+                          type="button"
+                          class="jm-chip"
+                          data-prompt-id="${escapeHtml(prompt.id)}"
+                          data-prompt-mode="${escapeHtml(prompt.mode || 'single')}"
+                          data-option="${escapeHtml(option)}"
+                          aria-pressed="${pressed ? 'true' : 'false'}"
+                        >${escapeHtml(option)}</button>
+                      `;
+                    })
+                    .join('')}
+                </div>
+              </fieldset>
+            `;
+          })
+          .join('')}
+
+        <fieldset class="jm-fieldset">
+          <legend class="jm-label jm-label--large">Evening tags</legend>
+          <div class="jm-hint">Optional quick markers for looking back later.</div>
+          <div class="jm-chip-group" role="group" aria-label="Evening tags">
+            ${EVENING_TAG_OPTIONS.map((tag) => {
+              const pressed = (day.eveningTags || []).includes(tag);
+              return `
+                <button
+                  type="button"
+                  class="jm-chip"
+                  data-evening-tag="${escapeHtml(tag)}"
+                  aria-pressed="${pressed ? 'true' : 'false'}"
+                >${escapeHtml(tag)}</button>
+              `;
+            }).join('')}
+          </div>
+        </fieldset>
+
+        <div class="jm-field">
+          <label class="jm-label jm-label--large" for="drift-note">One line for yourself</label>
+          <div class="jm-hint" id="drift-note-hint">Completely optional. Leave it blank if taps said enough.</div>
+          <textarea
+            class="jm-textarea drift-ruled-note"
+            id="drift-note"
+            rows="3"
+            aria-describedby="drift-note-hint"
+            placeholder="Write a single line, or leave it blank..."
+          >${escapeHtml(day.note || '')}</textarea>
+        </div>
+      </section>
+
+      <section class="drift-photo-frame jm-stack" aria-labelledby="photo-moment-heading">
+        <div class="jm-cluster">
+          <h2 id="photo-moment-heading">Private daily photo moment</h2>
+          <span class="jm-tag jm-tag--info">Ping at ${escapeHtml(day.pingTime || '15:42')}</span>
+        </div>
+        <p class="jm-secondary-text">
+          One quiet, private snapshot per day. Never shared anywhere.
+        </p>
+
+        ${
+          day.photo
+            ? `
+              <div class="jm-stack jm-stack--tight">
+                <button type="button" class="drift-photo-thumb-btn" data-open-lightbox aria-label="Open full-size photo">
+                  <img class="drift-photo-thumb" src="${day.photo.dataUrl}" alt="${escapeHtml(day.photo.caption || 'Daily photo moment')}">
+                </button>
+                <div class="jm-cluster">
+                  <span class="jm-secondary-text">Captured at ${escapeHtml(day.photo.capturedAt)}</span>
+                  <button type="button" class="jm-button jm-button--secondary" data-remove-photo>Remove photo</button>
+                </div>
+              </div>
+            `
+            : `
+              <div class="jm-cluster">
+                <label class="jm-button jm-button--secondary" for="drift-photo-input">
+                  Add photo
+                  <input id="drift-photo-input" type="file" accept="image/*" capture="environment" class="jm-visually-hidden">
+                </label>
+                <button type="button" class="jm-button jm-button--secondary" data-sample-photo>Use sample snap</button>
+                <button type="button" class="jm-button jm-button--secondary" data-simulate-ping>Simulate random ping</button>
+              </div>
+            `
+        }
+      </section>
+
+      <div class="jm-cluster">
+        <button type="button" class="jm-button" data-save-day>Save check-in</button>
+        <button type="button" class="jm-button jm-button--secondary" data-reset-demo>Reset demo data</button>
+      </div>
+    </div>
+  `;
+
+  bindSignalEditor(container, day, store);
+
+  // Prompt chips
+  container.querySelectorAll('[data-prompt-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const promptId = btn.getAttribute('data-prompt-id');
+      const mode = btn.getAttribute('data-prompt-mode');
+      const option = btn.getAttribute('data-option');
+
+      store.updateDay(day.date, (current) => {
+        const prev = Array.isArray(current.answers?.[promptId]) ? current.answers[promptId] : [];
+        let next;
+        if (mode === 'multi') {
+          next = prev.includes(option) ? prev.filter((item) => item !== option) : [...prev, option];
+        } else {
+          next = prev.includes(option) ? [] : [option];
+        }
+        const nextMood = promptId === 'energy' ? next[0] || '' : current.mood;
+        return {
+          ...current,
+          mood: nextMood,
+          answers: {
+            ...current.answers,
+            [promptId]: next
+          }
+        };
+      });
+    });
+  });
+
+  // Evening tags
+  container.querySelectorAll('[data-evening-tag]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tag = btn.getAttribute('data-evening-tag');
+      store.updateDay(day.date, (current) => {
+        const existing = current.eveningTags || [];
+        const nextTags = existing.includes(tag) ? existing.filter((t) => t !== tag) : [...existing, tag];
+        return { ...current, eveningTags: nextTags };
+      });
+    });
+  });
+
+  // Ruled note
+  const noteInput = container.querySelector('#drift-note');
+  noteInput?.addEventListener('input', () => {
+    store.updateDay(day.date, (current) => ({
+      ...current,
+      note: noteInput.value
+    }));
+  });
+
+  // Photo picker
+  const photoInput = container.querySelector('#drift-photo-input');
+  photoInput?.addEventListener('change', async () => {
+    const file = photoInput.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await readAndResizeImage(file);
+      store.updateDay(day.date, (current) => ({
+        ...current,
+        photo: {
+          dataUrl,
+          caption: `Private snap on ${formatDayHeading(day.date)}`,
+          capturedAt: formatCurrentTime24h()
+        }
+      }));
+    } catch (err) {
+      store.setStatusBanner({
+        variant: 'error',
+        title: 'Could not load image',
+        body: err.message
+      });
+    }
+  });
+
+  // Sample demo snap
+  container.querySelector('[data-sample-photo]')?.addEventListener('click', () => {
+    store.updateDay(day.date, (current) => ({
+      ...current,
+      photo: {
+        dataUrl: DEMO_SNAP_IMAGES.rain,
+        caption: 'Sample snap: rain on the window',
+        capturedAt: current.pingTime || formatCurrentTime24h()
+      }
+    }));
+  });
+
+  // Simulated random ping
+  container.querySelector('[data-simulate-ping]')?.addEventListener('click', () => {
+    const newPing = generateRandomPingTime();
+    store.updateDay(day.date, (current) => ({
+      ...current,
+      pingTime: newPing
+    }));
+    store.setStatusBanner({
+      variant: 'info',
+      title: `Photo ping set to ${newPing}`,
+      body: 'In Phase 2 this arrives as a quiet daily notification at a random time.'
+    });
+  });
+
+  // Remove photo
+  container.querySelector('[data-remove-photo]')?.addEventListener('click', () => {
+    store.updateDay(day.date, (current) => ({
+      ...current,
+      photo: null
+    }));
+  });
+
+  // Lightbox
+  container.querySelector('[data-open-lightbox]')?.addEventListener('click', () => {
+    if (day.photo) {
+      openPhotoLightbox(day);
+    }
+  });
+
+  // Save check-in
+  container.querySelector('[data-save-day]')?.addEventListener('click', () => {
+    store.updateDay(day.date, (current) => ({
+      ...current,
+      savedAt: new Date().toISOString()
+    }));
+    store.setStatusBanner({
+      variant: 'success',
+      title: 'Check-in saved',
+      body: `Saved ${formatDayHeading(day.date)} to local browser storage.`
+    });
+  });
+
+  // Reset demo data
+  container.querySelector('[data-reset-demo]')?.addEventListener('click', () => {
+    store.resetDemoData();
+  });
+}

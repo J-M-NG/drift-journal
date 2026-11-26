@@ -1,0 +1,324 @@
+/* Drift project overrides and interim patterns
+ * Load AFTER static/ui-kit/ui-kit.css
+ */
+
+/* 1. Warm sage accent override hooks (light and dark safe) */
+:root {
+  --jm-colour-accent: #3f624d;
+  --jm-colour-accent-hover: #2f4c3b;
+  --jm-colour-accent-subtle: #eef4f0;
+  --jm-colour-link: #3f624d;
+  --jm-colour-link-hover: #2f4c3b;
+  --jm-colour-focus: #2f4c3b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --jm-colour-accent: #8fb89d;
+    --jm-colour-accent-hover: #b2d1bc;
+    --jm-colour-accent-subtle: #1f2e24;
+    --jm-colour-link: #8fb89d;
+    --jm-colour-link-hover: #b2d1bc;
+    --jm-colour-focus: #8fb89d;
+  }
+}
+
+:root[data-theme="dark"] {
+  --jm-colour-accent: #8fb89d;
+  --jm-colour-accent-hover: #b2d1bc;
+  --jm-colour-accent-subtle: #1f2e24;
+  --jm-colour-link: #8fb89d;
+  --jm-colour-link-hover: #b2d1bc;
+  --jm-colour-focus: #8fb89d;
+}
+
+/* 2. Interim pattern: .jm-chip / .jm-chip-group (to log in ui-kit COMPONENT_REQUESTS.md) */
+.jm-chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jm-space-2);
+  align-items: center;
+}
+
+.jm-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--jm-space-2);
+  min-height: 2.5rem;
+  padding: var(--jm-space-2) var(--jm-space-4);
+  border: var(--jm-border-width) solid var(--jm-colour-border-strong);
+  border-radius: var(--jm-radius-pill);
+  background-color: var(--jm-colour-surface);
+  color: var(--jm-colour-text);
+  font-family: var(--jm-font-family);
+  font-size: var(--jm-font-size-sm);
+  font-weight: var(--jm-font-weight-medium);
+  line-height: var(--jm-line-height-tight);
+  cursor: pointer;
+  transition:
+    background-color var(--jm-duration-fast) ease,
+    border-color var(--jm-duration-fast) ease,
+    color var(--jm-duration-fast) ease;
+}
+
+.jm-chip:hover {
+  border-color: var(--jm-colour-accent);
+  background-color: var(--jm-colour-accent-subtle);
+}
+
+.jm-chip:focus-visible {
+  outline: var(--jm-focus-width) solid var(--jm-colour-focus);
+  outline-offset: var(--jm-focus-gap);
+}
+
+.jm-chip[aria-pressed="true"],
+.jm-chip[aria-checked="true"],
+.jm-chip--selected {
+  background-color: var(--jm-colour-accent);
+  border-color: var(--jm-colour-accent);
+  color: var(--jm-colour-on-accent);
+}
+
+.jm-chip[aria-pressed="true"]:hover,
+.jm-chip[aria-checked="true"]:hover,
+.jm-chip--selected:hover {
+  background-color: var(--jm-colour-accent-hover);
+  border-color: var(--jm-colour-accent-hover);
+  color: var(--jm-colour-on-accent);
+}
+
+.jm-chip:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* 3. Interim pattern: .jm-calendar (Monday-to-Sunday month grid; to log in COMPONENT_REQUESTS.md) */
+.jm-calendar {
+  display: grid;
+  gap: var(--jm-space-3);
+  width: 100%;
+  max-width: 24rem;
+}
+
+.jm-calendar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--jm-space-2);
+}
+
+.jm-calendar__title {
+  margin: 0;
+  font-family: var(--jm-font-family-heading);
+  font-size: var(--jm-font-size-lg);
+  font-weight: var(--jm-font-weight-semibold);
+  color: var(--jm-colour-text);
+}
+
+.jm-calendar__nav {
+  display: inline-flex;
+  gap: var(--jm-space-1);
+}
+
+.jm-calendar__weekdays,
+.jm-calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--jm-space-1);
+}
+
+.jm-calendar__weekday {
+  text-align: center;
+  font-size: var(--jm-font-size-xs);
+  font-weight: var(--jm-font-weight-semibold);
+  color: var(--jm-colour-text-secondary);
+  padding-block: var(--jm-space-1);
+}
+
+.jm-calendar__day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  min-height: 2.75rem;
+  padding: var(--jm-space-1);
+  border: var(--jm-border-width) solid transparent;
+  border-radius: var(--jm-radius-md);
+  background-color: transparent;
+  color: var(--jm-colour-text);
+  font-family: var(--jm-font-family);
+  font-size: var(--jm-font-size-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color var(--jm-duration-fast) ease,
+    border-color var(--jm-duration-fast) ease,
+    color var(--jm-duration-fast) ease;
+}
+
+.jm-calendar__day:hover {
+  border-color: var(--jm-colour-border-strong);
+  background-color: var(--jm-colour-surface-sunken);
+}
+
+.jm-calendar__day:focus-visible {
+  outline: var(--jm-focus-width) solid var(--jm-colour-focus);
+  outline-offset: var(--jm-focus-gap);
+}
+
+.jm-calendar__day--outside {
+  color: var(--jm-colour-text-secondary);
+  opacity: 0.6;
+}
+
+.jm-calendar__day--logged {
+  background-color: var(--jm-colour-accent-subtle);
+  color: var(--jm-colour-text);
+  font-weight: var(--jm-font-weight-semibold);
+}
+
+.jm-calendar__day--today {
+  border-color: var(--jm-colour-accent);
+  border-width: var(--jm-border-width-thick);
+}
+
+.jm-calendar__day[aria-pressed="true"],
+.jm-calendar__day--selected {
+  background-color: var(--jm-colour-accent);
+  border-color: var(--jm-colour-accent);
+  color: var(--jm-colour-on-accent);
+}
+
+.jm-calendar__day[aria-pressed="true"]:hover,
+.jm-calendar__day--selected:hover {
+  background-color: var(--jm-colour-accent-hover);
+  border-color: var(--jm-colour-accent-hover);
+  color: var(--jm-colour-on-accent);
+}
+
+.jm-calendar__dot {
+  width: 0.3125rem;
+  height: 0.3125rem;
+  border-radius: var(--jm-radius-pill);
+  background-color: var(--jm-colour-accent);
+}
+
+.jm-calendar__day[aria-pressed="true"] .jm-calendar__dot,
+.jm-calendar__day--selected .jm-calendar__dot {
+  background-color: currentColor;
+}
+
+.jm-calendar__preview {
+  padding-top: var(--jm-space-3);
+  border-top: var(--jm-border-width) solid var(--jm-colour-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jm-chip,
+  .jm-calendar__day {
+    transition: none;
+  }
+}
+
+/* 4. Drift open-notebook layout (cardless except for the single sunken photo frame) */
+.drift-notebook {
+  max-width: var(--jm-measure);
+}
+
+.drift-snapshot {
+  font-size: var(--jm-font-size-lg);
+  line-height: var(--jm-line-height-normal);
+  color: var(--jm-colour-text-secondary);
+  margin: 0;
+}
+
+.drift-signal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--jm-space-3);
+}
+
+.drift-ruled-note {
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0;
+  background-color: transparent;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(2rem - 1px),
+    var(--jm-colour-border) calc(2rem - 1px),
+    var(--jm-colour-border) 2rem
+  );
+  line-height: 2rem;
+  padding: 0 var(--jm-space-1);
+}
+
+.drift-photo-frame {
+  background-color: var(--jm-colour-surface-sunken);
+  border: var(--jm-border-width) solid var(--jm-colour-border);
+  border-radius: var(--jm-radius-lg);
+  padding: var(--jm-space-5);
+}
+
+.drift-photo-thumb-btn {
+  display: inline-block;
+  padding: 0;
+  border: var(--jm-border-width) solid var(--jm-colour-border-strong);
+  border-radius: var(--jm-radius-md);
+  background: transparent;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.drift-photo-thumb-btn:focus-visible {
+  outline: var(--jm-focus-width) solid var(--jm-colour-focus);
+  outline-offset: var(--jm-focus-gap);
+}
+
+.drift-photo-thumb {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  height: auto;
+}
+
+.drift-photo-thumb--compact {
+  max-width: 14rem;
+}
+
+.drift-photo-lightbox-img {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  border-radius: var(--jm-radius-md);
+}
+
+.drift-stream {
+  display: grid;
+  gap: var(--jm-space-6);
+}
+
+.drift-stream__entry {
+  padding-bottom: var(--jm-space-6);
+  border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
+}
+
+.drift-stream__entry:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.drift-quote {
+  margin: 0;
+  padding-left: var(--jm-space-4);
+  border-left: var(--jm-border-width-thick) solid var(--jm-colour-accent);
+  color: var(--jm-colour-text);
+}
+
