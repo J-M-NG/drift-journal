@@ -2,61 +2,61 @@
  * Load AFTER static/ui-kit/ui-kit.css
  */
 
-/* 1. Summer nautical palette (Honeydew, Frosted Blue, Cerulean, Oxford Navy, Punch Red) */
+/* 1. Coastal notebook palette: warm sailcloth neutrals + restrained nautical navy accent */
 :root {
-  --jm-colour-background: #f1faee;
+  --jm-colour-background: #faf8f4;
   --jm-colour-surface: #ffffff;
-  --jm-colour-surface-sunken: #e2f1f2;
-  --jm-colour-text: #1d3557;
-  --jm-colour-text-secondary: #355873;
-  --jm-colour-border: #b8d8da;
-  --jm-colour-border-strong: #457b9d;
-  --jm-colour-accent: #1d3557;
-  --jm-colour-accent-hover: #14263f;
-  --jm-colour-accent-subtle: #d6eff0;
-  --jm-colour-on-accent: #f1faee;
-  --jm-colour-link: #295d7d;
-  --jm-colour-link-hover: #1d3557;
-  --jm-colour-focus: #e63946;
-  --drift-punch-red: #e63946;
+  --jm-colour-surface-sunken: #f1ece3;
+  --jm-colour-text: #1d2935;
+  --jm-colour-text-secondary: #52606d;
+  --jm-colour-border: #e0d9cc;
+  --jm-colour-border-strong: #857e72;
+  --jm-colour-accent: #1d4e6e;
+  --jm-colour-accent-hover: #143952;
+  --jm-colour-accent-subtle: #edf4f7;
+  --jm-colour-on-accent: #ffffff;
+  --jm-colour-link: #1d4e6e;
+  --jm-colour-link-hover: #143952;
+  --jm-colour-focus: #1d4e6e;
+  --drift-punch-red: #d94e4e;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --jm-colour-background: #101d2e;
-    --jm-colour-surface: #182a42;
-    --jm-colour-surface-sunken: #0b1421;
-    --jm-colour-text: #f1faee;
-    --jm-colour-text-secondary: #a8dadc;
-    --jm-colour-border: #2a476b;
-    --jm-colour-border-strong: #6fa3c2;
-    --jm-colour-accent: #a8dadc;
-    --jm-colour-accent-hover: #f1faee;
-    --jm-colour-accent-subtle: #1d3557;
-    --jm-colour-on-accent: #101d2e;
-    --jm-colour-link: #a8dadc;
-    --jm-colour-link-hover: #f1faee;
-    --jm-colour-focus: #a8dadc;
-    --drift-punch-red: #ff6b76;
+    --jm-colour-background: #14191f;
+    --jm-colour-surface: #1d242c;
+    --jm-colour-surface-sunken: #0f1318;
+    --jm-colour-text: #f4f1ea;
+    --jm-colour-text-secondary: #b6bec7;
+    --jm-colour-border: #2f3944;
+    --jm-colour-border-strong: #7b8794;
+    --jm-colour-accent: #86bed6;
+    --jm-colour-accent-hover: #b2d9ea;
+    --jm-colour-accent-subtle: #1c2c38;
+    --jm-colour-on-accent: #0f1318;
+    --jm-colour-link: #86bed6;
+    --jm-colour-link-hover: #b2d9ea;
+    --jm-colour-focus: #86bed6;
+    --drift-punch-red: #f07171;
   }
 }
 
 :root[data-theme="dark"] {
-  --jm-colour-background: #101d2e;
-  --jm-colour-surface: #182a42;
-  --jm-colour-surface-sunken: #0b1421;
-  --jm-colour-text: #f1faee;
-  --jm-colour-text-secondary: #a8dadc;
-  --jm-colour-border: #2a476b;
-  --jm-colour-border-strong: #6fa3c2;
-  --jm-colour-accent: #a8dadc;
-  --jm-colour-accent-hover: #f1faee;
-  --jm-colour-accent-subtle: #1d3557;
-  --jm-colour-on-accent: #101d2e;
-  --jm-colour-link: #a8dadc;
-  --jm-colour-link-hover: #f1faee;
-  --jm-colour-focus: #a8dadc;
-  --drift-punch-red: #ff6b76;
+  --jm-colour-background: #14191f;
+  --jm-colour-surface: #1d242c;
+  --jm-colour-surface-sunken: #0f1318;
+  --jm-colour-text: #f4f1ea;
+  --jm-colour-text-secondary: #b6bec7;
+  --jm-colour-border: #2f3944;
+  --jm-colour-border-strong: #7b8794;
+  --jm-colour-accent: #86bed6;
+  --jm-colour-accent-hover: #b2d9ea;
+  --jm-colour-accent-subtle: #1c2c38;
+  --jm-colour-on-accent: #0f1318;
+  --jm-colour-link: #86bed6;
+  --jm-colour-link-hover: #b2d9ea;
+  --jm-colour-focus: #86bed6;
+  --drift-punch-red: #f07171;
 }
 
 /* 2. Interim pattern: .jm-chip / .jm-chip-group (to log in ui-kit COMPONENT_REQUESTS.md) */
