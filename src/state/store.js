@@ -17,7 +17,7 @@ export function createStore() {
     calendarMonth: '2026-11',
     days: initialDays,
     questionPrefs: normaliseQuestionPrefs(persisted?.questionPrefs || DEFAULT_QUESTION_PREFS),
-    focusMode: false,
+    focusMode: true,
     focusIndex: 0,
     statusBanner: null,
     isGeneratingPrompts: false,

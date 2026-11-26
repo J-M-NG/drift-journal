@@ -93,10 +93,7 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
       }
 
       <header class="jm-stack jm-stack--tight drift-day-header" data-review-id="day-header" data-review-label="Day header & moments">
-        <div class="jm-cluster">
-          <span class="jm-tag ${statusClass}">${statusWord}</span>
-          ${isToday ? '<span class="jm-secondary-text">Evening check-in</span>' : ''}
-        </div>
+        <p class="drift-eyebrow">${isToday ? 'Evening check-in' : 'Journal entry'} · ${statusWord}</p>
         <h1>${escapeHtml(formatDayHeading(day.date))}</h1>
 
         ${
@@ -116,8 +113,6 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
             : ''
         }
       </header>
-
-      ${renderSignalEditor(day, store, state.isGeneratingPrompts)}
 
       <section class="jm-stack jm-stack--loose drift-prompts" aria-label="Tap check-in">
         <div class="drift-ritual-bar">
@@ -170,7 +165,7 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
       <section class="drift-photo-frame jm-stack" aria-labelledby="photo-moment-heading" data-review-id="photo-moment" data-review-label="Private photo moment">
         <div class="jm-cluster">
           <h2 id="photo-moment-heading">Private daily photo moment</h2>
-          <span class="jm-tag jm-tag--info">Ping at ${escapeHtml(day.pingTime || '15:42')}</span>
+          <span class="jm-secondary-text jm-num">Ping at ${escapeHtml(day.pingTime || '15:42')}</span>
         </div>
         <p class="jm-secondary-text">
           One quiet snapshot from your day, kept strictly private.
@@ -210,6 +205,8 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
             : ''
         }
       </div>
+
+      ${renderSignalEditor(day, store, state.isGeneratingPrompts)}
     </div>
   `;
 

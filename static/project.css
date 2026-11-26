@@ -2,61 +2,61 @@
  * Load AFTER static/ui-kit/ui-kit.css
  */
 
-/* 1. Coastal notebook palette: warm sailcloth neutrals + restrained nautical navy accent */
+/* 1. Stoic monotone palette: warm alabaster paper & ink (only red is the Drift logo dot) */
 :root {
-  --jm-colour-background: #faf8f4;
+  --jm-colour-background: #f7f6f2;
   --jm-colour-surface: #ffffff;
-  --jm-colour-surface-sunken: #f1ece3;
-  --jm-colour-text: #1d2935;
-  --jm-colour-text-secondary: #52606d;
-  --jm-colour-border: #e0d9cc;
-  --jm-colour-border-strong: #857e72;
-  --jm-colour-accent: #1d4e6e;
-  --jm-colour-accent-hover: #143952;
-  --jm-colour-accent-subtle: #edf4f7;
-  --jm-colour-on-accent: #ffffff;
-  --jm-colour-link: #1d4e6e;
-  --jm-colour-link-hover: #143952;
-  --jm-colour-focus: #1d4e6e;
-  --drift-punch-red: #d94e4e;
+  --jm-colour-surface-sunken: #eeece6;
+  --jm-colour-text: #171716;
+  --jm-colour-text-secondary: #595854;
+  --jm-colour-border: #e2dfd8;
+  --jm-colour-border-strong: #6e6c66;
+  --jm-colour-accent: #171716;
+  --jm-colour-accent-hover: #000000;
+  --jm-colour-accent-subtle: #ebe9e2;
+  --jm-colour-on-accent: #f7f6f2;
+  --jm-colour-link: #171716;
+  --jm-colour-link-hover: #000000;
+  --jm-colour-focus: #171716;
+  --drift-dot-red: #d63b3b;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --jm-colour-background: #14191f;
-    --jm-colour-surface: #1d242c;
-    --jm-colour-surface-sunken: #0f1318;
-    --jm-colour-text: #f4f1ea;
-    --jm-colour-text-secondary: #b6bec7;
-    --jm-colour-border: #2f3944;
-    --jm-colour-border-strong: #7b8794;
-    --jm-colour-accent: #86bed6;
-    --jm-colour-accent-hover: #b2d9ea;
-    --jm-colour-accent-subtle: #1c2c38;
-    --jm-colour-on-accent: #0f1318;
-    --jm-colour-link: #86bed6;
-    --jm-colour-link-hover: #b2d9ea;
-    --jm-colour-focus: #86bed6;
-    --drift-punch-red: #f07171;
+    --jm-colour-background: #121211;
+    --jm-colour-surface: #1b1b19;
+    --jm-colour-surface-sunken: #0b0b0a;
+    --jm-colour-text: #f2f0ea;
+    --jm-colour-text-secondary: #a8a69e;
+    --jm-colour-border: #2c2b28;
+    --jm-colour-border-strong: #85837b;
+    --jm-colour-accent: #f2f0ea;
+    --jm-colour-accent-hover: #ffffff;
+    --jm-colour-accent-subtle: #252421;
+    --jm-colour-on-accent: #121211;
+    --jm-colour-link: #f2f0ea;
+    --jm-colour-link-hover: #ffffff;
+    --jm-colour-focus: #f2f0ea;
+    --drift-dot-red: #f06565;
   }
 }
 
 :root[data-theme="dark"] {
-  --jm-colour-background: #14191f;
-  --jm-colour-surface: #1d242c;
-  --jm-colour-surface-sunken: #0f1318;
-  --jm-colour-text: #f4f1ea;
-  --jm-colour-text-secondary: #b6bec7;
-  --jm-colour-border: #2f3944;
-  --jm-colour-border-strong: #7b8794;
-  --jm-colour-accent: #86bed6;
-  --jm-colour-accent-hover: #b2d9ea;
-  --jm-colour-accent-subtle: #1c2c38;
-  --jm-colour-on-accent: #0f1318;
-  --jm-colour-link: #86bed6;
-  --jm-colour-link-hover: #b2d9ea;
-  --jm-colour-focus: #86bed6;
-  --drift-punch-red: #f07171;
+  --jm-colour-background: #121211;
+  --jm-colour-surface: #1b1b19;
+  --jm-colour-surface-sunken: #0b0b0a;
+  --jm-colour-text: #f2f0ea;
+  --jm-colour-text-secondary: #a8a69e;
+  --jm-colour-border: #2c2b28;
+  --jm-colour-border-strong: #85837b;
+  --jm-colour-accent: #f2f0ea;
+  --jm-colour-accent-hover: #ffffff;
+  --jm-colour-accent-subtle: #252421;
+  --jm-colour-on-accent: #121211;
+  --jm-colour-link: #f2f0ea;
+  --jm-colour-link-hover: #ffffff;
+  --jm-colour-focus: #f2f0ea;
+  --drift-dot-red: #f06565;
 }
 
 /* 2. Interim pattern: .jm-chip / .jm-chip-group (to log in ui-kit COMPONENT_REQUESTS.md) */
@@ -251,18 +251,30 @@
   }
 }
 
-/* 4. Drift open-notebook layout (cardless except for the single sunken photo frame) */
-.drift-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--jm-space-2);
+/* 4. Stoic monotone notebook layout */
+.jm-header {
+  background-color: var(--jm-colour-background);
+  border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
 }
 
-.drift-brand__mark {
-  width: 1.5rem;
-  height: 1.5rem;
-  color: var(--jm-colour-accent);
-  flex-shrink: 0;
+.drift-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.125rem;
+  font-family: var(--jm-font-family-heading);
+  font-size: var(--jm-font-size-xl);
+  font-weight: var(--jm-font-weight-bold);
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.drift-brand__dot {
+  display: inline-block;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: var(--jm-radius-pill);
+  background-color: var(--drift-dot-red);
+  margin-left: 0.125rem;
 }
 
 .drift-nav-list {
@@ -279,15 +291,16 @@
   min-height: 2.5rem;
   padding: 0 var(--jm-space-3);
   border-radius: var(--jm-radius-pill);
+  font-size: var(--jm-font-size-sm);
   font-weight: var(--jm-font-weight-medium);
   text-decoration: none;
-  color: var(--jm-colour-text);
+  color: var(--jm-colour-text-secondary);
   transition: background-color var(--jm-duration-fast) ease, color var(--jm-duration-fast) ease;
 }
 
 .drift-nav-link:hover {
   background-color: var(--jm-colour-accent-subtle);
-  color: var(--jm-colour-accent);
+  color: var(--jm-colour-text);
 }
 
 .drift-nav-link[aria-current="page"] {
@@ -304,6 +317,8 @@
   min-height: 2.5rem;
   padding: 0;
   border-radius: var(--jm-radius-pill);
+  border-color: var(--jm-colour-border);
+  background-color: transparent;
 }
 
 .drift-icon-btn svg {
@@ -312,21 +327,39 @@
 }
 
 .drift-notebook {
-  max-width: var(--jm-measure);
-  padding-block: var(--jm-space-3) var(--jm-space-7);
+  max-width: 40rem;
+  margin-inline: auto;
+  padding-block: var(--jm-space-6) var(--jm-space-8);
 }
 
 .drift-day-header {
-  padding-bottom: var(--jm-space-4);
+  text-align: center;
+  padding-bottom: var(--jm-space-5);
   border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
+}
+
+.drift-eyebrow {
+  margin: 0;
+  font-size: var(--jm-font-size-xs);
+  font-weight: var(--jm-font-weight-semibold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--jm-colour-text-secondary);
+}
+
+.drift-day-header h1 {
+  margin: var(--jm-space-1) 0 0;
+  font-size: var(--jm-font-size-3xl);
+  letter-spacing: -0.02em;
 }
 
 .drift-moments {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: var(--jm-space-2);
   list-style: none;
-  margin: var(--jm-space-3) 0 0;
+  margin: var(--jm-space-4) 0 0;
   padding: 0;
 }
 
@@ -335,18 +368,18 @@
   align-items: center;
   gap: var(--jm-space-2);
   padding: var(--jm-space-1) var(--jm-space-3);
-  background-color: var(--jm-colour-surface);
+  background-color: transparent;
   border: var(--jm-border-width) solid var(--jm-colour-border);
   border-radius: var(--jm-radius-pill);
-  font-size: var(--jm-font-size-sm);
-  color: var(--jm-colour-text);
+  font-size: var(--jm-font-size-xs);
+  color: var(--jm-colour-text-secondary);
 }
 
 .drift-moment__icon {
   display: inline-flex;
-  width: 1rem;
-  height: 1rem;
-  color: var(--jm-colour-accent);
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--jm-colour-text);
   flex-shrink: 0;
 }
 
@@ -367,13 +400,15 @@
   display: flex;
   align-items: center;
   gap: var(--jm-space-3);
-  font-size: var(--jm-font-size-sm);
+  font-size: var(--jm-font-size-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .drift-ritual-track {
   display: inline-block;
-  width: 6rem;
-  height: 0.375rem;
+  width: 5.5rem;
+  height: 0.25rem;
   border-radius: var(--jm-radius-pill);
   background-color: var(--jm-colour-border);
   overflow: hidden;
@@ -390,6 +425,7 @@
 .drift-prompts__list {
   display: grid;
   gap: var(--jm-space-7);
+  padding-block: var(--jm-space-4);
 }
 
 .drift-prompt {
@@ -397,28 +433,30 @@
 }
 
 .drift-prompt__eyebrow {
-  margin: 0 0 var(--jm-space-1);
+  margin: 0 0 var(--jm-space-2);
   font-size: var(--jm-font-size-xs);
   font-weight: var(--jm-font-weight-semibold);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.1em;
 }
 
 .drift-prompt__question {
   display: block;
   font-family: var(--jm-font-family-heading);
-  font-size: var(--jm-font-size-xl);
-  font-weight: var(--jm-font-weight-semibold);
+  font-size: var(--jm-font-size-2xl);
+  font-weight: var(--jm-font-weight-normal);
   line-height: var(--jm-line-height-tight);
   color: var(--jm-colour-text);
-  margin: 0 0 var(--jm-space-3);
+  margin: 0 0 var(--jm-space-4);
 }
 
 .drift-focus-nav {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--jm-space-2);
-  padding-top: var(--jm-space-2);
+  padding-top: var(--jm-space-3);
+  border-top: var(--jm-border-width) solid var(--jm-colour-border);
 }
 
 .drift-custom-chip-form {
