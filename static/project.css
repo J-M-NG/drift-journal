@@ -2,34 +2,61 @@
  * Load AFTER static/ui-kit/ui-kit.css
  */
 
-/* 1. Warm sage accent override hooks (light and dark safe) */
+/* 1. Summer nautical palette (Honeydew, Frosted Blue, Cerulean, Oxford Navy, Punch Red) */
 :root {
-  --jm-colour-accent: #3f624d;
-  --jm-colour-accent-hover: #2f4c3b;
-  --jm-colour-accent-subtle: #eef4f0;
-  --jm-colour-link: #3f624d;
-  --jm-colour-link-hover: #2f4c3b;
-  --jm-colour-focus: #2f4c3b;
+  --jm-colour-background: #f1faee;
+  --jm-colour-surface: #ffffff;
+  --jm-colour-surface-sunken: #e2f1f2;
+  --jm-colour-text: #1d3557;
+  --jm-colour-text-secondary: #355873;
+  --jm-colour-border: #b8d8da;
+  --jm-colour-border-strong: #457b9d;
+  --jm-colour-accent: #1d3557;
+  --jm-colour-accent-hover: #14263f;
+  --jm-colour-accent-subtle: #d6eff0;
+  --jm-colour-on-accent: #f1faee;
+  --jm-colour-link: #295d7d;
+  --jm-colour-link-hover: #1d3557;
+  --jm-colour-focus: #e63946;
+  --drift-punch-red: #e63946;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --jm-colour-accent: #8fb89d;
-    --jm-colour-accent-hover: #b2d1bc;
-    --jm-colour-accent-subtle: #1f2e24;
-    --jm-colour-link: #8fb89d;
-    --jm-colour-link-hover: #b2d1bc;
-    --jm-colour-focus: #8fb89d;
+    --jm-colour-background: #101d2e;
+    --jm-colour-surface: #182a42;
+    --jm-colour-surface-sunken: #0b1421;
+    --jm-colour-text: #f1faee;
+    --jm-colour-text-secondary: #a8dadc;
+    --jm-colour-border: #2a476b;
+    --jm-colour-border-strong: #6fa3c2;
+    --jm-colour-accent: #a8dadc;
+    --jm-colour-accent-hover: #f1faee;
+    --jm-colour-accent-subtle: #1d3557;
+    --jm-colour-on-accent: #101d2e;
+    --jm-colour-link: #a8dadc;
+    --jm-colour-link-hover: #f1faee;
+    --jm-colour-focus: #a8dadc;
+    --drift-punch-red: #ff6b76;
   }
 }
 
 :root[data-theme="dark"] {
-  --jm-colour-accent: #8fb89d;
-  --jm-colour-accent-hover: #b2d1bc;
-  --jm-colour-accent-subtle: #1f2e24;
-  --jm-colour-link: #8fb89d;
-  --jm-colour-link-hover: #b2d1bc;
-  --jm-colour-focus: #8fb89d;
+  --jm-colour-background: #101d2e;
+  --jm-colour-surface: #182a42;
+  --jm-colour-surface-sunken: #0b1421;
+  --jm-colour-text: #f1faee;
+  --jm-colour-text-secondary: #a8dadc;
+  --jm-colour-border: #2a476b;
+  --jm-colour-border-strong: #6fa3c2;
+  --jm-colour-accent: #a8dadc;
+  --jm-colour-accent-hover: #f1faee;
+  --jm-colour-accent-subtle: #1d3557;
+  --jm-colour-on-accent: #101d2e;
+  --jm-colour-link: #a8dadc;
+  --jm-colour-link-hover: #f1faee;
+  --jm-colour-focus: #a8dadc;
+  --drift-punch-red: #ff6b76;
 }
 
 /* 2. Interim pattern: .jm-chip / .jm-chip-group (to log in ui-kit COMPONENT_REQUESTS.md) */
