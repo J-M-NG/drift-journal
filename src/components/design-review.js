@@ -222,14 +222,52 @@ export function initDesignReview(store) {
       const md = comments
         .map((c, idx) => `${idx + 1}. **[${c.view}] ${c.targetLabel}**: ${c.text}`)
         .join('\n');
+
+      let copied = false;
       try {
-        await navigator.clipboard.writeText(md);
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(md);
+          copied = true;
+        }
+      } catch {
+        copied = false;
+      }
+
+      if (!copied) {
+        try {
+          const temp = document.createElement('textarea');
+          temp.value = md;
+          temp.setAttribute('readonly', '');
+          temp.style.position = 'fixed';
+          temp.style.opacity = '0';
+          document.body.appendChild(temp);
+          temp.select();
+          copied = document.execCommand('copy');
+          document.body.removeChild(temp);
+        } catch {
+          copied = false;
+        }
+      }
+
+      if (copied) {
         copyBtn.textContent = 'Copied';
         setTimeout(() => {
           copyBtn.textContent = 'Copy all comments';
         }, 1500);
-      } catch {
-        window.prompt('Copy your review notes:', md);
+      } else {
+        let box = toolbar.querySelector('[data-review-export]');
+        if (!box) {
+          box = document.createElement('textarea');
+          box.setAttribute('data-review-export', '');
+          box.setAttribute('readonly', '');
+          box.className = 'jm-textarea';
+          box.rows = Math.min(6, Math.max(2, comments.length));
+          toolbar.appendChild(box);
+        }
+        box.value = md;
+        box.focus();
+        box.select();
+        copyBtn.textContent = 'Select & copy below';
       }
     }
   });

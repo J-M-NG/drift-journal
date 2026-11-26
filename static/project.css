@@ -225,13 +225,72 @@
 }
 
 /* 4. Drift open-notebook layout (cardless except for the single sunken photo frame) */
+.drift-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--jm-space-2);
+}
+
+.drift-brand__mark {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--jm-colour-accent);
+  flex-shrink: 0;
+}
+
+.drift-nav-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--jm-space-2);
+}
+
+.drift-nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0 var(--jm-space-3);
+  border-radius: var(--jm-radius-pill);
+  font-weight: var(--jm-font-weight-medium);
+  text-decoration: none;
+  color: var(--jm-colour-text);
+  transition: background-color var(--jm-duration-fast) ease, color var(--jm-duration-fast) ease;
+}
+
+.drift-nav-link:hover {
+  background-color: var(--jm-colour-accent-subtle);
+  color: var(--jm-colour-accent);
+}
+
+.drift-nav-link[aria-current="page"] {
+  background-color: var(--jm-colour-accent);
+  color: var(--jm-colour-on-accent);
+}
+
+.drift-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0;
+  border-radius: var(--jm-radius-pill);
+}
+
+.drift-icon-btn svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
 .drift-notebook {
   max-width: var(--jm-measure);
   padding-block: var(--jm-space-3) var(--jm-space-7);
 }
 
 .drift-day-header {
-  padding-bottom: var(--jm-space-3);
+  padding-bottom: var(--jm-space-4);
   border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
 }
 
@@ -241,13 +300,36 @@
   line-height: var(--jm-line-height-normal);
   color: var(--jm-colour-text);
   margin: var(--jm-space-2) 0 0;
-  padding: var(--jm-space-2) 0 var(--jm-space-2) var(--jm-space-4);
-  border-left: var(--jm-border-width-thick) solid var(--jm-colour-accent);
+  padding: var(--jm-space-3) var(--jm-space-4);
+  background-color: var(--jm-colour-accent-subtle);
+  border-left: var(--jm-border-width-heavy) solid var(--jm-colour-accent);
+  border-radius: 0 var(--jm-radius-md) var(--jm-radius-md) 0;
 }
 
-.drift-signal-summary {
-  margin: 0;
+.drift-signal-bullets {
+  margin: var(--jm-space-2) 0 0;
+  padding-left: var(--jm-space-5);
+  display: grid;
+  gap: var(--jm-space-1);
+  color: var(--jm-colour-text);
   font-size: var(--jm-font-size-sm);
+}
+
+.drift-signal-bullets li::marker {
+  color: var(--jm-colour-accent);
+}
+
+.drift-custom-chip-form {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--jm-space-2);
+}
+
+.drift-custom-chip-input {
+  min-height: 2.5rem;
+  width: 11rem;
+  padding: var(--jm-space-1) var(--jm-space-3);
+  border-radius: var(--jm-radius-pill);
 }
 
 .drift-prompts {

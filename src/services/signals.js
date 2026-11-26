@@ -80,6 +80,37 @@ export function describeSignalsPlainly(signals) {
   return parts.join(', ');
 }
 
+export function listSignalBullets(signals) {
+  const s = normaliseSignals(signals);
+  const bullets = [];
+
+  if (s.google.meetingsCount > 0) {
+    const meetingLabel = s.google.meetingsCount === 1 ? '1 meeting' : `${s.google.meetingsCount} meetings`;
+    bullets.push(`${meetingLabel} (${s.google.meetingHours}h)`);
+  } else {
+    bullets.push('Meeting-free calendar');
+  }
+
+  for (const booking of s.google.bookings) {
+    bullets.push(booking);
+  }
+  if (s.google.bookings.length === 0 && s.google.events.length > 0) {
+    bullets.push(s.google.events[0]);
+  }
+
+  if (s.health.workout) {
+    bullets.push(s.health.workout);
+  } else if (s.health.steps > 0) {
+    bullets.push(`${s.health.steps.toLocaleString('en-GB')} steps`);
+  }
+
+  if (s.spotify.listeningMinutes > 0) {
+    bullets.push(`${s.spotify.listeningMinutes} min of ${s.spotify.topVibe} listening`);
+  }
+
+  return bullets;
+}
+
 function toStringList(value) {
   if (Array.isArray(value)) {
     return value.map((item) => String(item).trim()).filter(Boolean);

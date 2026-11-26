@@ -78,11 +78,25 @@ export function buildOfflinePrompts(rawSignals, rawPrefs = DEFAULT_QUESTION_PREF
       ? ['Steady', 'A bit stretched', 'Surprisingly calm', 'Ready to switch off']
       : ['Unrushed', 'Focused', 'Scattered', 'Restorative'];
 
-  const anchorLabel =
-    s.google.bookings[0] ||
-    s.google.events[0] ||
-    s.health.workout ||
-    (s.spotify.artists[0] ? `Listening to ${s.spotify.artists[0]}` : 'A quiet pocket of time');
+  const eventAnchor = s.google.bookings[0] || s.google.events[0] || '';
+  const highlightsPrompt = eventAnchor
+    ? {
+        id: 'highlights',
+        question: `How did ${eventAnchor} go?`,
+        mode: 'single',
+        options: ['Loved it', 'Glad I went', 'A bit tiring', 'Rescheduled']
+      }
+    : {
+        id: 'highlights',
+        question: 'Anything worth keeping from today?',
+        mode: 'multi',
+        options: [
+          s.health.workout || 'Moved my body',
+          s.health.steps >= 7000 ? 'Got outside for a walk' : 'Took a proper break',
+          s.spotify.listeningMinutes > 0 ? `${capFirst(s.spotify.topVibe)} soundtrack helped` : 'Quiet background',
+          'Finished on time'
+        ]
+      };
 
   const pool = {
     energy: {
@@ -97,17 +111,7 @@ export function buildOfflinePrompts(rawSignals, rawPrefs = DEFAULT_QUESTION_PREF
       mode: 'single',
       options: paceOptions
     },
-    highlights: {
-      id: 'highlights',
-      question: `Anything worth keeping from today (around ${anchorLabel})?`,
-      mode: 'multi',
-      options: [
-        anchorLabel,
-        s.health.steps >= 7000 ? 'Got outside for a walk' : 'Took a proper break',
-        s.spotify.listeningMinutes > 0 ? `${capFirst(s.spotify.topVibe)} soundtrack helped` : 'Quiet background',
-        'Finished on time'
-      ]
-    },
+    highlights: highlightsPrompt,
     gratitude: {
       id: 'gratitude',
       question: 'One small thing that helped today?',

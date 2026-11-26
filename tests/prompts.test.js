@@ -14,7 +14,8 @@ describe('prompt generation and fallback', () => {
     expect(result.source).toBe('offline');
     expect(result.daySnapshot).toContain('6h of sleep');
     expect(result.prompts).toHaveLength(3);
-    expect(result.prompts[2].options[0]).toBe('Pottery class at 19:00');
+    expect(result.prompts[2].question).toBe('How did Pottery class at 19:00 go?');
+    expect(result.prompts[2].options).toContain('Loved it');
   });
 
   it('respects custom questionCount and questionTypes preferences up to 8', () => {

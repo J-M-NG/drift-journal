@@ -1,7 +1,7 @@
 import { DEMO_SNAP_IMAGES, EVENING_TAG_OPTIONS, TODAY_DATE } from '../data/sample-days.js';
 import { bindSignalEditor, renderSignalEditor } from '../components/signal-editor.js';
 import { formatCurrentTime24h, generateRandomPingTime, readAndResizeImage } from '../services/photo-ping.js';
-import { describeSignalsPlainly } from '../services/signals.js';
+import { listSignalBullets } from '../services/signals.js';
 import { escapeHtml, formatDayHeading } from '../utils/dates.js';
 
 export function renderTodayView(container, store, { openPhotoLightbox }) {
@@ -11,7 +11,7 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
   const statusWord = day.savedAt ? 'Saved' : 'Draft';
   const statusClass = day.savedAt ? 'jm-tag--success' : 'jm-tag--info';
   const modeLabel = state.storageMode === 'supabase' ? 'Cloud synced' : 'Demo mode';
-  const signalSummary = describeSignalsPlainly(day.signals);
+  const signalBullets = listSignalBullets(day.signals);
 
   container.innerHTML = `
     <div class="jm-stack jm-stack--loose drift-notebook">
@@ -33,8 +33,10 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
         <h1>${escapeHtml(formatDayHeading(day.date))}</h1>
         <p class="drift-snapshot">${escapeHtml(day.daySnapshot)}</p>
         ${
-          signalSummary
-            ? `<p class="drift-signal-summary jm-secondary-text">From your day: ${escapeHtml(signalSummary)}.</p>`
+          signalBullets.length > 0
+            ? `<ul class="drift-signal-bullets">
+                 ${signalBullets.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
+               </ul>`
             : ''
         }
       </header>
@@ -45,11 +47,12 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
         ${(day.prompts || [])
           .map((prompt) => {
             const selected = Array.isArray(day.answers?.[prompt.id]) ? day.answers[prompt.id] : [];
+            const allOptions = [...new Set([...(prompt.options || []), ...selected])];
             return `
               <fieldset class="jm-fieldset" data-review-id="prompt-${escapeHtml(prompt.id)}" data-review-label="Tap prompt: ${escapeHtml(prompt.id)}">
                 <legend class="jm-label jm-label--large">${escapeHtml(prompt.question)}</legend>
                 <div class="jm-chip-group" role="group" aria-label="${escapeHtml(prompt.question)}">
-                  ${(prompt.options || [])
+                  ${allOptions
                     .map((option) => {
                       const pressed = selected.includes(option);
                       return `
@@ -64,6 +67,12 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
                       `;
                     })
                     .join('')}
+                  <button
+                    type="button"
+                    class="jm-chip"
+                    data-custom-trigger="${escapeHtml(prompt.id)}"
+                    data-custom-mode="${escapeHtml(prompt.mode || 'single')}"
+                  >+ Custom</button>
                 </div>
               </fieldset>
             `;
@@ -89,12 +98,10 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
 
         <div class="jm-field" data-review-id="ruled-note" data-review-label="Ruled-line note">
           <label class="jm-label jm-label--large" for="drift-note">One line for yourself</label>
-          <div class="jm-hint" id="drift-note-hint">Optional. Leave it blank if the taps said enough.</div>
           <textarea
             class="jm-textarea drift-ruled-note"
             id="drift-note"
             rows="3"
-            aria-describedby="drift-note-hint"
             placeholder="A single line, or leave it quiet..."
           >${escapeHtml(day.note || '')}</textarea>
         </div>
@@ -171,6 +178,51 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
             [promptId]: next
           }
         };
+      });
+    });
+  });
+
+  container.querySelectorAll('[data-custom-trigger]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const promptId = btn.getAttribute('data-custom-trigger');
+      const mode = btn.getAttribute('data-custom-mode') || 'single';
+      const group = btn.closest('.jm-chip-group');
+      if (!group || group.querySelector('[data-custom-form]')) return;
+
+      const form = document.createElement('form');
+      form.className = 'drift-custom-chip-form';
+      form.setAttribute('data-custom-form', '');
+      form.innerHTML = `
+        <input class="jm-input drift-custom-chip-input" type="text" maxlength="40" placeholder="Your word..." aria-label="Custom answer">
+        <button type="submit" class="jm-button jm-button--secondary">Add</button>
+      `;
+      btn.replaceWith(form);
+      const input = form.querySelector('input');
+      input?.focus();
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const value = (input?.value || '').trim();
+        if (!value) return;
+        store.updateDay(day.date, (current) => {
+          const prev = Array.isArray(current.answers?.[promptId]) ? current.answers[promptId] : [];
+          const next = mode === 'multi' ? (prev.includes(value) ? prev : [...prev, value]) : [value];
+          const nextPrompts = (current.prompts || []).map((p) =>
+            p.id === promptId && !(p.options || []).includes(value)
+              ? { ...p, options: [...(p.options || []), value] }
+              : p
+          );
+          const nextMood = promptId === 'energy' ? value : current.mood;
+          return {
+            ...current,
+            mood: nextMood,
+            prompts: nextPrompts,
+            answers: {
+              ...current.answers,
+              [promptId]: next
+            }
+          };
+        });
       });
     });
   });
