@@ -3,61 +3,61 @@
  * Design language: Monotone Pocket Stationery & Printed Diary (only colour is the vermilion dot)
  */
 
-/* 1. Monotone alabaster paper & ink palette (light and dark safe) */
+/* 1. Pure monochrome grey/black/white scale (only colour is the vermilion dot on drift) */
 :root {
   --jm-radius-scale: 0.25;
-  --jm-colour-background: #f5f3ec;
-  --jm-colour-surface: #fdfcf9;
-  --jm-colour-surface-sunken: #eae6dc;
-  --jm-colour-text: #161614;
-  --jm-colour-text-secondary: #585650;
-  --jm-colour-border: #d8d3c8;
-  --jm-colour-border-strong: #6b6860;
-  --jm-colour-accent: #161614;
+  --jm-colour-background: #f4f4f4;
+  --jm-colour-surface: #ffffff;
+  --jm-colour-surface-sunken: #ebebeb;
+  --jm-colour-text: #111111;
+  --jm-colour-text-secondary: #555555;
+  --jm-colour-border: #d9d9d9;
+  --jm-colour-border-strong: #666666;
+  --jm-colour-accent: #111111;
   --jm-colour-accent-hover: #000000;
-  --jm-colour-accent-subtle: #e7e3d8;
-  --jm-colour-on-accent: #f5f3ec;
-  --jm-colour-link: #161614;
+  --jm-colour-accent-subtle: #e6e6e6;
+  --jm-colour-on-accent: #ffffff;
+  --jm-colour-link: #111111;
   --jm-colour-link-hover: #000000;
-  --jm-colour-focus: #161614;
+  --jm-colour-focus: #111111;
   --drift-dot-red: #d63b3b;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --jm-colour-background: #121210;
-    --jm-colour-surface: #1b1b18;
-    --jm-colour-surface-sunken: #0b0b0a;
-    --jm-colour-text: #f2efe8;
-    --jm-colour-text-secondary: #a6a39a;
-    --jm-colour-border: #2e2d28;
-    --jm-colour-border-strong: #858278;
-    --jm-colour-accent: #f2efe8;
+    --jm-colour-background: #0f0f0f;
+    --jm-colour-surface: #181818;
+    --jm-colour-surface-sunken: #0a0a0a;
+    --jm-colour-text: #f2f2f2;
+    --jm-colour-text-secondary: #a3a3a3;
+    --jm-colour-border: #2c2c2c;
+    --jm-colour-border-strong: #808080;
+    --jm-colour-accent: #f2f2f2;
     --jm-colour-accent-hover: #ffffff;
-    --jm-colour-accent-subtle: #24231f;
-    --jm-colour-on-accent: #121210;
-    --jm-colour-link: #f2efe8;
+    --jm-colour-accent-subtle: #242424;
+    --jm-colour-on-accent: #0f0f0f;
+    --jm-colour-link: #f2f2f2;
     --jm-colour-link-hover: #ffffff;
-    --jm-colour-focus: #f2efe8;
+    --jm-colour-focus: #f2f2f2;
     --drift-dot-red: #f06565;
   }
 }
 
 :root[data-theme="dark"] {
-  --jm-colour-background: #121210;
-  --jm-colour-surface: #1b1b18;
-  --jm-colour-surface-sunken: #0b0b0a;
-  --jm-colour-text: #f2efe8;
-  --jm-colour-text-secondary: #a6a39a;
-  --jm-colour-border: #2e2d28;
-  --jm-colour-border-strong: #858278;
-  --jm-colour-accent: #f2efe8;
+  --jm-colour-background: #0f0f0f;
+  --jm-colour-surface: #181818;
+  --jm-colour-surface-sunken: #0a0a0a;
+  --jm-colour-text: #f2f2f2;
+  --jm-colour-text-secondary: #a3a3a3;
+  --jm-colour-border: #2c2c2c;
+  --jm-colour-border-strong: #808080;
+  --jm-colour-accent: #f2f2f2;
   --jm-colour-accent-hover: #ffffff;
-  --jm-colour-accent-subtle: #24231f;
-  --jm-colour-on-accent: #121210;
-  --jm-colour-link: #f2efe8;
+  --jm-colour-accent-subtle: #242424;
+  --jm-colour-on-accent: #0f0f0f;
+  --jm-colour-link: #f2f2f2;
   --jm-colour-link-hover: #ffffff;
-  --jm-colour-focus: #f2efe8;
+  --jm-colour-focus: #f2f2f2;
   --drift-dot-red: #f06565;
 }
 
