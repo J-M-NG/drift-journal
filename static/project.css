@@ -250,6 +250,11 @@ body {
 .jm-header {
   background-color: var(--jm-colour-background);
   border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
+  padding-top: env(safe-area-inset-top);
+}
+
+.jm-footer {
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .drift-brand {
