@@ -1,15 +1,17 @@
 import { DEMO_SNAP_IMAGES, EVENING_TAG_OPTIONS, TODAY_DATE } from '../data/sample-days.js';
 import { bindSignalEditor, renderSignalEditor } from '../components/signal-editor.js';
 import { formatCurrentTime24h, generateRandomPingTime, readAndResizeImage } from '../services/photo-ping.js';
+import { describeSignalsPlainly } from '../services/signals.js';
 import { escapeHtml, formatDayHeading } from '../utils/dates.js';
 
 export function renderTodayView(container, store, { openPhotoLightbox }) {
   const state = store.getState();
   const day = store.ensureDay(state.activeDate);
   const isToday = day.date === TODAY_DATE;
-  const statusWord = day.savedAt ? 'Saved' : 'Not saved yet';
+  const statusWord = day.savedAt ? 'Saved' : 'Draft';
   const statusClass = day.savedAt ? 'jm-tag--success' : 'jm-tag--info';
-  const sourceLabel = day.promptSource === 'gemini' ? 'Gemini Flash-Lite' : 'Offline fallback';
+  const modeLabel = state.storageMode === 'supabase' ? 'Cloud synced' : 'Demo mode';
+  const signalSummary = describeSignalsPlainly(day.signals);
 
   container.innerHTML = `
     <div class="jm-stack jm-stack--loose drift-notebook">
@@ -22,26 +24,30 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
           : ''
       }
 
-      <header class="jm-stack jm-stack--tight">
+      <header class="jm-stack jm-stack--tight drift-day-header">
         <div class="jm-cluster">
           <span class="jm-tag ${statusClass}">${statusWord}</span>
-          <span class="jm-tag">${escapeHtml(sourceLabel)}</span>
-          ${isToday ? '<span class="jm-secondary-text">Demo Mode</span>' : ''}
+          <span class="jm-tag">${escapeHtml(modeLabel)}</span>
+          ${isToday ? '<span class="jm-secondary-text">Today</span>' : ''}
         </div>
         <h1>${escapeHtml(formatDayHeading(day.date))}</h1>
         <p class="drift-snapshot">${escapeHtml(day.daySnapshot)}</p>
+        ${
+          signalSummary
+            ? `<p class="drift-signal-summary jm-secondary-text">From your day: ${escapeHtml(signalSummary)}.</p>`
+            : ''
+        }
       </header>
 
       ${renderSignalEditor(day, store, state.isGeneratingPrompts)}
 
-      <section class="jm-stack jm-stack--loose" aria-label="Tap check-in">
+      <section class="jm-stack jm-stack--loose drift-prompts" aria-label="Tap check-in">
         ${(day.prompts || [])
           .map((prompt) => {
             const selected = Array.isArray(day.answers?.[prompt.id]) ? day.answers[prompt.id] : [];
             return `
               <fieldset class="jm-fieldset">
                 <legend class="jm-label jm-label--large">${escapeHtml(prompt.question)}</legend>
-                <div class="jm-hint">${prompt.mode === 'multi' ? 'Pick as many as fit.' : 'Pick one.'}</div>
                 <div class="jm-chip-group" role="group" aria-label="${escapeHtml(prompt.question)}">
                   ${(prompt.options || [])
                     .map((option) => {
@@ -66,7 +72,6 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
 
         <fieldset class="jm-fieldset">
           <legend class="jm-label jm-label--large">Evening tags</legend>
-          <div class="jm-hint">Optional quick markers for looking back later.</div>
           <div class="jm-chip-group" role="group" aria-label="Evening tags">
             ${EVENING_TAG_OPTIONS.map((tag) => {
               const pressed = (day.eveningTags || []).includes(tag);
@@ -84,13 +89,13 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
 
         <div class="jm-field">
           <label class="jm-label jm-label--large" for="drift-note">One line for yourself</label>
-          <div class="jm-hint" id="drift-note-hint">Completely optional. Leave it blank if taps said enough.</div>
+          <div class="jm-hint" id="drift-note-hint">Optional. Leave it blank if the taps said enough.</div>
           <textarea
             class="jm-textarea drift-ruled-note"
             id="drift-note"
             rows="3"
             aria-describedby="drift-note-hint"
-            placeholder="Write a single line, or leave it blank..."
+            placeholder="A single line, or leave it quiet..."
           >${escapeHtml(day.note || '')}</textarea>
         </div>
       </section>
@@ -101,7 +106,7 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
           <span class="jm-tag jm-tag--info">Ping at ${escapeHtml(day.pingTime || '15:42')}</span>
         </div>
         <p class="jm-secondary-text">
-          One quiet, private snapshot per day. Never shared anywhere.
+          One quiet snapshot from your day, kept strictly private.
         </p>
 
         ${
@@ -130,16 +135,19 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
         }
       </section>
 
-      <div class="jm-cluster">
+      <div class="jm-cluster drift-actions">
         <button type="button" class="jm-button" data-save-day>Save check-in</button>
-        <button type="button" class="jm-button jm-button--secondary" data-reset-demo>Reset demo data</button>
+        ${
+          state.storageMode === 'demo'
+            ? '<button type="button" class="jm-button jm-button--secondary" data-reset-demo>Reset demo data</button>'
+            : ''
+        }
       </div>
     </div>
   `;
 
   bindSignalEditor(container, day, store);
 
-  // Prompt chips
   container.querySelectorAll('[data-prompt-id]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const promptId = btn.getAttribute('data-prompt-id');
@@ -167,7 +175,6 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
     });
   });
 
-  // Evening tags
   container.querySelectorAll('[data-evening-tag]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const tag = btn.getAttribute('data-evening-tag');
@@ -179,7 +186,6 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
     });
   });
 
-  // Ruled note
   const noteInput = container.querySelector('#drift-note');
   noteInput?.addEventListener('input', () => {
     store.updateDay(day.date, (current) => ({
@@ -188,7 +194,6 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
     }));
   });
 
-  // Photo picker
   const photoInput = container.querySelector('#drift-photo-input');
   photoInput?.addEventListener('change', async () => {
     const file = photoInput.files?.[0];
@@ -212,7 +217,6 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
     }
   });
 
-  // Sample demo snap
   container.querySelector('[data-sample-photo]')?.addEventListener('click', () => {
     store.updateDay(day.date, (current) => ({
       ...current,
@@ -224,7 +228,6 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
     }));
   });
 
-  // Simulated random ping
   container.querySelector('[data-simulate-ping]')?.addEventListener('click', () => {
     const newPing = generateRandomPingTime();
     store.updateDay(day.date, (current) => ({
@@ -238,7 +241,6 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
     });
   });
 
-  // Remove photo
   container.querySelector('[data-remove-photo]')?.addEventListener('click', () => {
     store.updateDay(day.date, (current) => ({
       ...current,
@@ -246,27 +248,31 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
     }));
   });
 
-  // Lightbox
   container.querySelector('[data-open-lightbox]')?.addEventListener('click', () => {
     if (day.photo) {
       openPhotoLightbox(day);
     }
   });
 
-  // Save check-in
   container.querySelector('[data-save-day]')?.addEventListener('click', () => {
-    store.updateDay(day.date, (current) => ({
-      ...current,
-      savedAt: new Date().toISOString()
-    }));
+    store.updateDay(
+      day.date,
+      (current) => ({
+        ...current,
+        savedAt: new Date().toISOString()
+      }),
+      { syncRemote: true }
+    );
     store.setStatusBanner({
       variant: 'success',
       title: 'Check-in saved',
-      body: `Saved ${formatDayHeading(day.date)} to local browser storage.`
+      body:
+        state.storageMode === 'supabase'
+          ? `Saved ${formatDayHeading(day.date)} to your Supabase journal.`
+          : `Saved ${formatDayHeading(day.date)} in your browser.`
     });
   });
 
-  // Reset demo data
   container.querySelector('[data-reset-demo]')?.addEventListener('click', () => {
     store.resetDemoData();
   });

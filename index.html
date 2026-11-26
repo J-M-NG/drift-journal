@@ -30,6 +30,14 @@
                 <button
                   type="button"
                   class="jm-button jm-button--secondary"
+                  data-jm-dialog-open="sync-dialog"
+                  id="sync-nav-btn"
+                >Sync</button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  class="jm-button jm-button--secondary"
                   id="theme-toggle"
                   aria-pressed="false"
                 >Dark theme</button>
@@ -45,8 +53,8 @@
 
       <footer class="jm-footer">
         <div class="jm-footer__inner">
-          <p class="jm-secondary-text">
-            Drift Phase 1 Demo Mode: all entries stay in your browser localStorage.
+          <p class="jm-secondary-text" id="footer-mode-note">
+            Drift Demo Mode: entries stay in your browser unless you sign in to sync.
           </p>
         </div>
       </footer>
@@ -60,6 +68,16 @@
         </form>
       </div>
       <div class="jm-dialog__body" id="calendar-dialog-body"></div>
+    </dialog>
+
+    <dialog class="jm-dialog" id="sync-dialog" aria-labelledby="sync-dialog-title">
+      <div class="jm-dialog__header">
+        <h2 class="jm-dialog__title" id="sync-dialog-title">Cloud sync</h2>
+        <form method="dialog">
+          <button class="jm-dialog__close" type="submit">Close</button>
+        </form>
+      </div>
+      <div class="jm-dialog__body jm-stack" id="sync-dialog-body"></div>
     </dialog>
 
     <dialog class="jm-dialog" id="photo-lightbox" aria-labelledby="photo-lightbox-title">

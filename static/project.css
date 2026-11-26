@@ -227,13 +227,31 @@
 /* 4. Drift open-notebook layout (cardless except for the single sunken photo frame) */
 .drift-notebook {
   max-width: var(--jm-measure);
+  padding-block: var(--jm-space-3) var(--jm-space-7);
+}
+
+.drift-day-header {
+  padding-bottom: var(--jm-space-3);
+  border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
 }
 
 .drift-snapshot {
-  font-size: var(--jm-font-size-lg);
+  font-family: var(--jm-font-family-heading);
+  font-size: var(--jm-font-size-xl);
   line-height: var(--jm-line-height-normal);
-  color: var(--jm-colour-text-secondary);
+  color: var(--jm-colour-text);
+  margin: var(--jm-space-2) 0 0;
+  padding: var(--jm-space-2) 0 var(--jm-space-2) var(--jm-space-4);
+  border-left: var(--jm-border-width-thick) solid var(--jm-colour-accent);
+}
+
+.drift-signal-summary {
   margin: 0;
+  font-size: var(--jm-font-size-sm);
+}
+
+.drift-prompts {
+  padding-top: var(--jm-space-2);
 }
 
 .drift-signal-grid {
@@ -251,12 +269,16 @@
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0,
-    transparent calc(2rem - 1px),
-    var(--jm-colour-border) calc(2rem - 1px),
-    var(--jm-colour-border) 2rem
+    transparent calc(2.125rem - 1px),
+    var(--jm-colour-border) calc(2.125rem - 1px),
+    var(--jm-colour-border) 2.125rem
   );
-  line-height: 2rem;
+  line-height: 2.125rem;
   padding: 0 var(--jm-space-1);
+}
+
+.drift-actions {
+  padding-top: var(--jm-space-2);
 }
 
 .drift-photo-frame {

@@ -4,11 +4,15 @@ import { renderCalendarDrawer } from './components/calendar-drawer.js';
 import { renderTodayView } from './views/today.js';
 import { renderPastDaysView } from './views/past-days.js';
 import { renderLookingBackView } from './views/looking-back.js';
+import { signInWithMagicLink, signOutSupabase } from './services/supabase.js';
 import { escapeHtml, formatDayHeading } from './utils/dates.js';
 
 const store = createStore();
 const appRoot = document.getElementById('app-root');
 const calendarBody = document.getElementById('calendar-dialog-body');
+const syncBody = document.getElementById('sync-dialog-body');
+const syncNavBtn = document.getElementById('sync-nav-btn');
+const footerModeNote = document.getElementById('footer-mode-note');
 const photoLightbox = document.getElementById('photo-lightbox');
 const photoLightboxTitle = document.getElementById('photo-lightbox-title');
 const photoLightboxBody = document.getElementById('photo-lightbox-body');
@@ -24,6 +28,79 @@ function openPhotoLightbox(day) {
     </p>
   `;
   photoLightbox.showModal();
+}
+
+function renderSyncDialog(state) {
+  if (!syncBody) return;
+
+  if (!state.supabaseConfigured) {
+    syncBody.innerHTML = `
+      <p>
+        Supabase sync is ready to connect. Add <code>VITE_SUPABASE_URL</code> and
+        <code>VITE_SUPABASE_ANON_KEY</code> to your environment and run the SQL migration in
+        <code>supabase/migrations/001_init.sql</code>.
+      </p>
+      <p class="jm-secondary-text">
+        Until then, Drift runs in local Demo Mode using your browser storage.
+      </p>
+    `;
+    return;
+  }
+
+  if (state.user) {
+    syncBody.innerHTML = `
+      <div class="jm-cluster">
+        <span class="jm-tag jm-tag--success">Connected</span>
+        <span>${escapeHtml(state.user.email || 'Signed in')}</span>
+      </div>
+      <p class="jm-secondary-text">
+        Your entries and private daily photos sync to your Supabase project.
+      </p>
+      <div>
+        <button type="button" class="jm-button jm-button--secondary" data-supabase-signout>Sign out</button>
+      </div>
+    `;
+
+    syncBody.querySelector('[data-supabase-signout]')?.addEventListener('click', async () => {
+      await signOutSupabase();
+      document.getElementById('sync-dialog')?.close();
+    });
+    return;
+  }
+
+  syncBody.innerHTML = `
+    <p class="jm-secondary-text">
+      Sign in with a magic link to save your journal entries and private photos in Supabase.
+    </p>
+    <form class="jm-stack" data-supabase-signin-form>
+      <div class="jm-field">
+        <label class="jm-label" for="sync-email">Email address</label>
+        <input class="jm-input" id="sync-email" name="email" type="email" required placeholder="you@example.com">
+      </div>
+      <div class="jm-cluster">
+        <button type="submit" class="jm-button">Send magic link</button>
+      </div>
+      <p class="jm-secondary-text" data-sync-feedback></p>
+    </form>
+  `;
+
+  const form = syncBody.querySelector('[data-supabase-signin-form]');
+  const feedback = syncBody.querySelector('[data-sync-feedback]');
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const email = String(new FormData(form).get('email') || '').trim();
+    if (!email) return;
+    try {
+      await signInWithMagicLink(email);
+      if (feedback) {
+        feedback.textContent = `Check ${email} for your sign-in link.`;
+      }
+    } catch (err) {
+      if (feedback) {
+        feedback.textContent = err?.message || 'Could not send sign-in link.';
+      }
+    }
+  });
 }
 
 function updateNav(activeView) {
@@ -42,6 +119,18 @@ function updateNav(activeView) {
 function render() {
   const state = store.getState();
   updateNav(state.view);
+
+  if (syncNavBtn) {
+    syncNavBtn.textContent = state.storageMode === 'supabase' ? 'Synced' : 'Sync';
+  }
+  if (footerModeNote) {
+    footerModeNote.textContent =
+      state.storageMode === 'supabase'
+        ? 'Drift: synced with your private Supabase journal.'
+        : 'Drift Demo Mode: entries stay in your browser unless you sign in to sync.';
+  }
+
+  renderSyncDialog(state);
 
   if (calendarBody) {
     renderCalendarDrawer(calendarBody, store);
@@ -93,4 +182,5 @@ if (themeToggle) {
 }
 
 store.subscribe(render);
+store.initSupabaseAuth();
 render();

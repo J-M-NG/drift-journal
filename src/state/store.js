@@ -1,38 +1,14 @@
 import { createInitialSampleDays, TODAY_DATE } from '../data/sample-days.js';
 import { normaliseSignals } from '../services/signals.js';
 import { generateRandomPingTime } from '../services/photo-ping.js';
-
-const STORAGE_KEY = 'drift.demo.v1';
-
-function loadPersistedState() {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed || !Array.isArray(parsed.days)) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-function savePersistedState(state) {
-  try {
-    window.localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({
-        activeDate: state.activeDate,
-        days: state.days
-      })
-    );
-  } catch {
-    // Ignore storage quota errors in demo mode
-  }
-}
+import { getSupabaseClient, isSupabaseConfigured } from '../services/supabase.js';
+import { createSupabaseStorageAdapter, DemoStorageAdapter } from './storage-adapter.js';
 
 export function createStore() {
-  const persisted = typeof window !== 'undefined' ? loadPersistedState() : null;
+  const persisted = typeof window !== 'undefined' ? DemoStorageAdapter.load() : null;
   const initialDays = persisted?.days?.length ? persisted.days : createInitialSampleDays();
+
+  let remoteAdapter = null;
 
   const state = {
     view: 'today',
@@ -40,14 +16,17 @@ export function createStore() {
     calendarMonth: '2026-11',
     days: initialDays,
     statusBanner: null,
-    isGeneratingPrompts: false
+    isGeneratingPrompts: false,
+    storageMode: 'demo',
+    supabaseConfigured: isSupabaseConfigured(),
+    user: null
   };
 
   const listeners = new Set();
 
   function notify() {
-    if (typeof window !== 'undefined') {
-      savePersistedState(state);
+    if (typeof window !== 'undefined' && state.storageMode === 'demo') {
+      DemoStorageAdapter.save({ activeDate: state.activeDate, days: state.days });
     }
     for (const listener of listeners) {
       listener(state);
@@ -98,12 +77,65 @@ export function createStore() {
     return day;
   }
 
-  function updateDay(date, updater) {
+  function updateDay(date, updater, { syncRemote = false } = {}) {
     const existing = ensureDay(date);
     const updated = typeof updater === 'function' ? updater(existing) : { ...existing, ...updater };
     state.days = state.days.map((d) => (d.date === date ? updated : d));
     notify();
+
+    if (syncRemote && remoteAdapter) {
+      remoteAdapter.saveDay(updated).catch((err) => {
+        state.statusBanner = {
+          variant: 'warning',
+          title: 'Cloud sync paused',
+          body: err?.message || 'Could not reach Supabase right now.'
+        };
+        notify();
+      });
+    }
+
     return updated;
+  }
+
+  async function initSupabaseAuth() {
+    const client = getSupabaseClient();
+    if (!client) return;
+
+    const applySession = async (session) => {
+      if (session?.user) {
+        state.user = session.user;
+        state.storageMode = 'supabase';
+        remoteAdapter = createSupabaseStorageAdapter(session.user.id);
+        try {
+          const remoteDays = await remoteAdapter.loadDays();
+          if (remoteDays.length > 0) {
+            state.days = remoteDays;
+          }
+        } catch (err) {
+          state.statusBanner = {
+            variant: 'warning',
+            title: 'Could not load cloud entries',
+            body: err?.message || 'Showing local entries for now.'
+          };
+        }
+      } else {
+        state.user = null;
+        state.storageMode = 'demo';
+        remoteAdapter = null;
+        const local = DemoStorageAdapter.load();
+        state.days = local?.days?.length ? local.days : createInitialSampleDays();
+      }
+      notify();
+    };
+
+    const { data } = await client.auth.getSession();
+    if (data?.session) {
+      await applySession(data.session);
+    }
+
+    client.auth.onAuthStateChange((_event, session) => {
+      applySession(session);
+    });
   }
 
   return {
@@ -112,6 +144,7 @@ export function createStore() {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
+    initSupabaseAuth,
     setView(view) {
       state.view = view;
       notify();
