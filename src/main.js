@@ -4,6 +4,7 @@ import { renderCalendarDrawer } from './components/calendar-drawer.js';
 import { renderTodayView } from './views/today.js';
 import { renderPastDaysView } from './views/past-days.js';
 import { renderLookingBackView } from './views/looking-back.js';
+import { initDesignReview } from './components/design-review.js';
 import { signInWithMagicLink, signOutSupabase } from './services/supabase.js';
 import { escapeHtml, formatDayHeading } from './utils/dates.js';
 
@@ -181,6 +182,11 @@ if (themeToggle) {
   });
 }
 
-store.subscribe(render);
+store.subscribe(() => {
+  render();
+  designReview.refresh();
+});
+const designReview = initDesignReview(store);
 store.initSupabaseAuth();
 render();
+designReview.refresh();

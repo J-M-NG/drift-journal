@@ -1,0 +1,257 @@
+import { escapeHtml } from '../utils/dates.js';
+
+const REVIEW_STORAGE_KEY = 'drift.review.comments.v1';
+
+function loadComments() {
+  try {
+    const raw = window.localStorage.getItem(REVIEW_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveComments(comments) {
+  try {
+    window.localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(comments));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function initDesignReview(store) {
+  let active = new URLSearchParams(window.location.search).get('review') === '1';
+  let comments = loadComments();
+  let draftTarget = null;
+
+  const toolbar = document.createElement('aside');
+  toolbar.className = 'drift-review-bar';
+  toolbar.setAttribute('aria-label', 'Design review controls');
+  document.body.appendChild(toolbar);
+
+  const layer = document.createElement('div');
+  layer.className = 'drift-review-layer';
+  document.body.appendChild(layer);
+
+  function setReviewActive(next) {
+    active = next;
+    document.body.classList.toggle('drift-review-active', active);
+    if (!active) {
+      draftTarget = null;
+    }
+    renderOverlay();
+  }
+
+  function addComment(targetId, targetLabel, xPct, yPct, text) {
+    const view = store.getState().view;
+    const item = {
+      id: `c-${Date.now()}`,
+      view,
+      targetId,
+      targetLabel,
+      xPct,
+      yPct,
+      text: text.trim()
+    };
+    comments = [...comments, item];
+    saveComments(comments);
+    draftTarget = null;
+    renderOverlay();
+  }
+
+  function deleteComment(id) {
+    comments = comments.filter((c) => c.id !== id);
+    saveComments(comments);
+    renderOverlay();
+  }
+
+  function renderOverlay() {
+    const view = store.getState().view;
+    const viewComments = comments.filter((c) => c.view === view);
+
+    toolbar.innerHTML = `
+      <div class="drift-review-bar__inner">
+        <div class="jm-cluster">
+          <button
+            type="button"
+            class="jm-button ${active ? '' : 'jm-button--secondary'}"
+            data-review-toggle
+            aria-pressed="${active ? 'true' : 'false'}"
+          >${active ? 'Exit review mode' : 'Review UI (pins)'}</button>
+          ${
+            active
+              ? `<span class="jm-tag jm-tag--info">${comments.length} ${comments.length === 1 ? 'pin' : 'pins'}</span>
+                 <span class="jm-secondary-text">Click any section to drop a comment pin.</span>`
+              : ''
+          }
+        </div>
+        ${
+          active && comments.length > 0
+            ? `<div class="jm-cluster">
+                 <button type="button" class="jm-button jm-button--secondary" data-review-copy>Copy all comments</button>
+                 <button type="button" class="jm-button jm-button--secondary" data-review-clear>Clear pins</button>
+               </div>`
+            : ''
+        }
+      </div>
+      ${
+        active && comments.length > 0
+          ? `<ol class="drift-review-list">
+               ${comments
+                 .map(
+                   (c, idx) => `
+                     <li class="drift-review-list__item">
+                       <span class="drift-review-pin-badge">${idx + 1}</span>
+                       <span><strong>${escapeHtml(c.targetLabel)}</strong> (${escapeHtml(c.view)}): ${escapeHtml(c.text)}</span>
+                       <button type="button" class="jm-button jm-button--secondary" data-review-del="${c.id}" aria-label="Delete comment ${idx + 1}">Remove</button>
+                     </li>
+                   `
+                 )
+                 .join('')}
+             </ol>`
+          : ''
+      }
+    `;
+
+    layer.innerHTML = '';
+    if (!active) return;
+
+    // Render existing pins anchored to matching [data-review-id] elements
+    viewComments.forEach((c) => {
+      const globalIdx = comments.findIndex((item) => item.id === c.id) + 1;
+      const el = document.querySelector(`[data-review-id="${c.targetId}"]`);
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const top = rect.top + window.scrollY + (rect.height * c.yPct) / 100;
+      const left = rect.left + window.scrollX + (rect.width * c.xPct) / 100;
+
+      const pin = document.createElement('button');
+      pin.type = 'button';
+      pin.className = 'drift-review-pin';
+      pin.style.top = `${top}px`;
+      pin.style.left = `${left}px`;
+      pin.textContent = String(globalIdx);
+      pin.title = `${c.targetLabel}: ${c.text}`;
+      pin.setAttribute('aria-label', `Pin ${globalIdx} on ${c.targetLabel}: ${c.text}`);
+      layer.appendChild(pin);
+    });
+
+    // Render draft comment popover if user clicked a section
+    if (draftTarget) {
+      const box = document.createElement('form');
+      box.className = 'drift-review-popover jm-stack jm-stack--tight';
+      box.style.top = `${draftTarget.pageY}px`;
+      box.style.left = `${Math.min(draftTarget.pageX, window.innerWidth - 300)}px`;
+      box.innerHTML = `
+        <div class="jm-cluster">
+          <span class="jm-tag jm-tag--info">${escapeHtml(draftTarget.targetLabel)}</span>
+        </div>
+        <textarea class="jm-textarea" rows="2" required placeholder="Leave a design comment on this piece..."></textarea>
+        <div class="jm-cluster">
+          <button type="submit" class="jm-button">Add pin</button>
+          <button type="button" class="jm-button jm-button--secondary" data-draft-cancel>Cancel</button>
+        </div>
+      `;
+      layer.appendChild(box);
+
+      const textarea = box.querySelector('textarea');
+      textarea?.focus();
+
+      box.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (textarea?.value.trim()) {
+          addComment(
+            draftTarget.targetId,
+            draftTarget.targetLabel,
+            draftTarget.xPct,
+            draftTarget.yPct,
+            textarea.value
+          );
+        }
+      });
+
+      box.querySelector('[data-draft-cancel]')?.addEventListener('click', () => {
+        draftTarget = null;
+        renderOverlay();
+      });
+    }
+  }
+
+  toolbar.addEventListener('click', async (event) => {
+    const toggleBtn = event.target.closest('[data-review-toggle]');
+    if (toggleBtn) {
+      setReviewActive(!active);
+      return;
+    }
+
+    const delBtn = event.target.closest('[data-review-del]');
+    if (delBtn) {
+      deleteComment(delBtn.getAttribute('data-review-del'));
+      return;
+    }
+
+    if (event.target.closest('[data-review-clear]')) {
+      comments = [];
+      saveComments(comments);
+      renderOverlay();
+      return;
+    }
+
+    const copyBtn = event.target.closest('[data-review-copy]');
+    if (copyBtn) {
+      const md = comments
+        .map((c, idx) => `${idx + 1}. **[${c.view}] ${c.targetLabel}**: ${c.text}`)
+        .join('\n');
+      try {
+        await navigator.clipboard.writeText(md);
+        copyBtn.textContent = 'Copied';
+        setTimeout(() => {
+          copyBtn.textContent = 'Copy all comments';
+        }, 1500);
+      } catch {
+        window.prompt('Copy your review notes:', md);
+      }
+    }
+  });
+
+  // Intercept clicks on [data-review-id] when Review Mode is active
+  document.addEventListener(
+    'click',
+    (event) => {
+      if (!active) return;
+      if (event.target.closest('.drift-review-bar, .drift-review-layer')) return;
+
+      const target = event.target.closest('[data-review-id]');
+      if (!target) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+
+      const rect = target.getBoundingClientRect();
+      const xPct = Math.max(2, Math.min(95, ((event.clientX - rect.left) / Math.max(1, rect.width)) * 100));
+      const yPct = Math.max(2, Math.min(95, ((event.clientY - rect.top) / Math.max(1, rect.height)) * 100));
+
+      draftTarget = {
+        targetId: target.getAttribute('data-review-id'),
+        targetLabel: target.getAttribute('data-review-label') || target.getAttribute('data-review-id'),
+        xPct: Math.round(xPct),
+        yPct: Math.round(yPct),
+        pageX: event.pageX,
+        pageY: event.pageY
+      };
+      renderOverlay();
+    },
+    true
+  );
+
+  window.addEventListener('resize', () => {
+    if (active) renderOverlay();
+  });
+
+  setReviewActive(active);
+
+  return {
+    refresh: () => renderOverlay()
+  };
+}

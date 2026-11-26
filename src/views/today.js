@@ -24,7 +24,7 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
           : ''
       }
 
-      <header class="jm-stack jm-stack--tight drift-day-header">
+      <header class="jm-stack jm-stack--tight drift-day-header" data-review-id="day-header" data-review-label="Day header & reflection lead">
         <div class="jm-cluster">
           <span class="jm-tag ${statusClass}">${statusWord}</span>
           <span class="jm-tag">${escapeHtml(modeLabel)}</span>
@@ -46,7 +46,7 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
           .map((prompt) => {
             const selected = Array.isArray(day.answers?.[prompt.id]) ? day.answers[prompt.id] : [];
             return `
-              <fieldset class="jm-fieldset">
+              <fieldset class="jm-fieldset" data-review-id="prompt-${escapeHtml(prompt.id)}" data-review-label="Tap prompt: ${escapeHtml(prompt.id)}">
                 <legend class="jm-label jm-label--large">${escapeHtml(prompt.question)}</legend>
                 <div class="jm-chip-group" role="group" aria-label="${escapeHtml(prompt.question)}">
                   ${(prompt.options || [])
@@ -70,7 +70,7 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
           })
           .join('')}
 
-        <fieldset class="jm-fieldset">
+        <fieldset class="jm-fieldset" data-review-id="evening-tags" data-review-label="Evening tags">
           <legend class="jm-label jm-label--large">Evening tags</legend>
           <div class="jm-chip-group" role="group" aria-label="Evening tags">
             ${EVENING_TAG_OPTIONS.map((tag) => {
@@ -87,7 +87,7 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
           </div>
         </fieldset>
 
-        <div class="jm-field">
+        <div class="jm-field" data-review-id="ruled-note" data-review-label="Ruled-line note">
           <label class="jm-label jm-label--large" for="drift-note">One line for yourself</label>
           <div class="jm-hint" id="drift-note-hint">Optional. Leave it blank if the taps said enough.</div>
           <textarea
@@ -100,7 +100,7 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
         </div>
       </section>
 
-      <section class="drift-photo-frame jm-stack" aria-labelledby="photo-moment-heading">
+      <section class="drift-photo-frame jm-stack" aria-labelledby="photo-moment-heading" data-review-id="photo-moment" data-review-label="Private photo moment">
         <div class="jm-cluster">
           <h2 id="photo-moment-heading">Private daily photo moment</h2>
           <span class="jm-tag jm-tag--info">Ping at ${escapeHtml(day.pingTime || '15:42')}</span>
@@ -135,7 +135,7 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
         }
       </section>
 
-      <div class="jm-cluster drift-actions">
+      <div class="jm-cluster drift-actions" data-review-id="save-actions" data-review-label="Save & reset actions">
         <button type="button" class="jm-button" data-save-day>Save check-in</button>
         ${
           state.storageMode === 'demo'

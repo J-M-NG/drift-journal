@@ -40,7 +40,7 @@ export function renderLookingBackView(container, store) {
         <p class="jm-secondary-text">A calm snapshot across your recorded days, with no streaks or scores.</p>
       </header>
 
-      <dl class="jm-figures">
+      <dl class="jm-figures" data-review-id="looking-back-figures" data-review-label="Looking back summary figures">
         <div>
           <dt>Days logged</dt>
           <dd class="jm-num">${logged.length}<span class="jm-figures__note">of ${state.days.length} sample days</span></dd>
@@ -59,7 +59,7 @@ export function renderLookingBackView(container, store) {
         </div>
       </dl>
 
-      <figure class="jm-chart">
+      <figure class="jm-chart" data-review-id="looking-back-energy" data-review-label="Energy check-ins chart">
         <figcaption class="jm-chart__title">Energy check-ins</figcaption>
         <p class="jm-chart__note">Count of logged days by energy word</p>
         ${

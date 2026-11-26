@@ -344,3 +344,95 @@
   color: var(--jm-colour-text);
 }
 
+/* 5. Figma-style Design Review mode (strictly --jm-* tokens) */
+.drift-review-active [data-review-id] {
+  position: relative;
+  cursor: crosshair;
+}
+
+.drift-review-active [data-review-id]:hover {
+  outline: var(--jm-border-width-thick) dashed var(--jm-colour-accent);
+  outline-offset: var(--jm-space-2);
+}
+
+.drift-review-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 40;
+  background-color: var(--jm-colour-surface);
+  border-top: var(--jm-border-width) solid var(--jm-colour-border-strong);
+  padding: var(--jm-space-3) var(--jm-space-4);
+  box-shadow: var(--jm-shadow-md);
+}
+
+.drift-review-bar__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--jm-space-3);
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
+.drift-review-list {
+  display: grid;
+  gap: var(--jm-space-2);
+  max-width: 72rem;
+  margin: var(--jm-space-3) auto 0;
+  padding: var(--jm-space-3) 0 0;
+  border-top: var(--jm-border-width) solid var(--jm-colour-border);
+  list-style: none;
+}
+
+.drift-review-list__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--jm-space-2);
+  font-size: var(--jm-font-size-sm);
+}
+
+.drift-review-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.drift-review-pin,
+.drift-review-pin-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--jm-radius-pill);
+  background-color: var(--jm-colour-accent);
+  color: var(--jm-colour-on-accent);
+  font-size: var(--jm-font-size-xs);
+  font-weight: var(--jm-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.drift-review-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: var(--jm-border-width-thick) solid var(--jm-colour-surface);
+  box-shadow: var(--jm-shadow-md);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.drift-review-popover {
+  position: absolute;
+  width: min(18rem, calc(100vw - 2rem));
+  padding: var(--jm-space-3);
+  background-color: var(--jm-colour-surface);
+  border: var(--jm-border-width) solid var(--jm-colour-border-strong);
+  border-radius: var(--jm-radius-md);
+  box-shadow: var(--jm-shadow-lg);
+  pointer-events: auto;
+}
+
+

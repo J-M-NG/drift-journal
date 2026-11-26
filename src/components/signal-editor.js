@@ -6,7 +6,7 @@ export function renderSignalEditor(day, store, isGenerating) {
   const s = normaliseSignals(day.signals, day.date);
 
   return `
-    <details class="jm-details" data-signal-details>
+    <details class="jm-details" data-signal-details data-review-id="signal-editor" data-review-label="Passive signal editor">
       <summary>Adjust today's demo signals (Google, Spotify, Health)</summary>
       <div class="jm-details__text jm-stack">
         <p class="jm-secondary-text">

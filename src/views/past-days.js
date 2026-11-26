@@ -28,7 +28,7 @@ export function renderPastDaysView(container, store, { openPhotoLightbox }) {
         </p>
       </header>
 
-      <div class="drift-stream">
+      <div class="drift-stream" data-review-id="past-days-stream" data-review-label="Past days stream">
         ${entries
           .map((entry) => {
             const tags = [
