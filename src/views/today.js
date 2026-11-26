@@ -81,6 +81,11 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
       `
     : prompts.map((p) => renderPromptFieldset(p, day)).join('');
 
+  const [yearNum, monthNum, dayNum] = day.date.split('-').map(Number);
+  const dt = new Date(Date.UTC(yearNum, monthNum - 1, dayNum));
+  const weekdayName = dt.toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' });
+  const monthYearLabel = dt.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+
   container.innerHTML = `
     <div class="jm-stack jm-stack--loose drift-notebook">
       ${
@@ -92,32 +97,38 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
           : ''
       }
 
-      <header class="jm-stack jm-stack--tight drift-day-header" data-review-id="day-header" data-review-label="Day header & moments">
-        <p class="drift-eyebrow">${isToday ? 'Evening check-in' : 'Journal entry'} · ${statusWord}</p>
-        <h1>${escapeHtml(formatDayHeading(day.date))}</h1>
-
-        ${
-          moments.length > 0
-            ? `<ul class="drift-moments" aria-label="Today's moments">
-                 ${moments
-                   .map(
-                     (m) => `
-                       <li class="drift-moment">
-                         <span class="drift-moment__icon">${MOMENT_ICONS[m.kind] || MOMENT_ICONS.event}</span>
-                         <span>${escapeHtml(m.label)}</span>
-                       </li>
-                     `
-                   )
-                   .join('')}
-               </ul>`
-            : ''
-        }
+      <header class="drift-masthead" data-review-id="day-header" data-review-label="Day header & moments">
+        <div class="drift-masthead__date">
+          <span class="drift-masthead__num">${String(dayNum).padStart(2, '0')}</span>
+          <div class="drift-masthead__meta">
+            <h1 class="drift-masthead__weekday">${escapeHtml(weekdayName)}</h1>
+            <p class="drift-masthead__month">${escapeHtml(monthYearLabel)}</p>
+          </div>
+        </div>
+        <span class="drift-stamp">${day.savedAt ? 'Kept' : isToday ? 'Today' : 'Draft'}</span>
       </header>
+
+      ${
+        moments.length > 0
+          ? `<ul class="drift-moments" aria-label="Today's moments">
+               ${moments
+                 .map(
+                   (m) => `
+                     <li class="drift-moment">
+                       <span class="drift-moment__icon">${MOMENT_ICONS[m.kind] || MOMENT_ICONS.event}</span>
+                       <span>${escapeHtml(m.label)}</span>
+                     </li>
+                   `
+                 )
+                 .join('')}
+             </ul>`
+          : ''
+      }
 
       <section class="jm-stack jm-stack--loose drift-prompts" aria-label="Tap check-in">
         <div class="drift-ritual-bar">
           <div class="drift-ritual-progress">
-            <span class="jm-secondary-text jm-num">${answeredCount} of ${totalPrompts} answered</span>
+            <span class="jm-secondary-text jm-num">${answeredCount} / ${totalPrompts}</span>
             <span class="drift-ritual-track" aria-hidden="true">
               <span class="drift-ritual-fill" style="width: ${progressPct}%"></span>
             </span>
@@ -151,36 +162,36 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
           </div>
         </fieldset>
 
-        <div class="jm-field" data-review-id="ruled-note" data-review-label="Ruled-line note">
-          <label class="drift-prompt__question" for="drift-note">One line for yourself</label>
+        <div class="jm-field" data-review-id="ruled-note" data-review-label="Margin note">
+          <label class="drift-prompt__question" for="drift-note">Margin note</label>
           <textarea
             class="jm-textarea drift-ruled-note"
             id="drift-note"
             rows="3"
-            placeholder="A single line, or leave it quiet..."
+            placeholder="One line, or leave it quiet..."
           >${escapeHtml(day.note || '')}</textarea>
         </div>
       </section>
 
-      <section class="drift-photo-frame jm-stack" aria-labelledby="photo-moment-heading" data-review-id="photo-moment" data-review-label="Private photo moment">
+      <section class="drift-photo-frame jm-stack" aria-labelledby="photo-moment-heading" data-review-id="photo-moment" data-review-label="One frame from today">
         <div class="jm-cluster">
-          <h2 id="photo-moment-heading">Private daily photo moment</h2>
-          <span class="jm-secondary-text jm-num">Ping at ${escapeHtml(day.pingTime || '15:42')}</span>
+          <h2 id="photo-moment-heading">One frame from today</h2>
+          <span class="jm-secondary-text jm-num">${escapeHtml(day.pingTime || '15:42')}</span>
         </div>
-        <p class="jm-secondary-text">
-          One quiet snapshot from your day, kept strictly private.
-        </p>
+        <p class="jm-secondary-text">Private. Stays with this page.</p>
 
         ${
           day.photo
             ? `
               <div class="jm-stack jm-stack--tight">
-                <button type="button" class="drift-photo-thumb-btn" data-open-lightbox aria-label="Open full-size photo">
-                  <img class="drift-photo-thumb" src="${day.photo.dataUrl}" alt="${escapeHtml(day.photo.caption || 'Daily photo moment')}">
-                </button>
-                <div class="jm-cluster">
-                  <span class="jm-secondary-text">Captured at ${escapeHtml(day.photo.capturedAt)}</span>
-                  <button type="button" class="jm-button jm-button--secondary" data-remove-photo>Remove photo</button>
+                <figure class="drift-photo-print" style="margin: 0;">
+                  <button type="button" class="drift-photo-thumb-btn" data-open-lightbox aria-label="Open full-size photo">
+                    <img class="drift-photo-thumb" src="${day.photo.dataUrl}" alt="${escapeHtml(day.photo.caption || 'Daily photo moment')}">
+                  </button>
+                  <figcaption class="drift-photo-caption">${escapeHtml(day.date)} · ${escapeHtml(day.photo.capturedAt)}</figcaption>
+                </figure>
+                <div>
+                  <button type="button" class="jm-button jm-button--secondary" data-remove-photo>Remove</button>
                 </div>
               </div>
             `
@@ -190,18 +201,18 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
                   Add photo
                   <input id="drift-photo-input" type="file" accept="image/*" capture="environment" class="jm-visually-hidden">
                 </label>
-                <button type="button" class="jm-button jm-button--secondary" data-sample-photo>Use sample snap</button>
-                <button type="button" class="jm-button jm-button--secondary" data-simulate-ping>Simulate random ping</button>
+                <button type="button" class="jm-button jm-button--secondary" data-sample-photo>Sample snap</button>
+                <button type="button" class="jm-button jm-button--secondary" data-simulate-ping>New ping time</button>
               </div>
             `
         }
       </section>
 
       <div class="jm-cluster drift-actions" data-review-id="save-actions" data-review-label="Save & reset actions">
-        <button type="button" class="jm-button" data-save-day>Save check-in</button>
+        <button type="button" class="jm-button" data-save-day>Keep this page</button>
         ${
           state.storageMode === 'demo'
-            ? '<button type="button" class="jm-button jm-button--secondary" data-reset-demo>Reset demo data</button>'
+            ? '<button type="button" class="jm-button jm-button--secondary" data-reset-demo>Reset demo</button>'
             : ''
         }
       </div>

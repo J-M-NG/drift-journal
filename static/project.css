@@ -1,65 +1,74 @@
 /* Drift project overrides and interim patterns
  * Load AFTER static/ui-kit/ui-kit.css
+ * Design language: Monotone Pocket Stationery & Printed Diary (only colour is the vermilion dot)
  */
 
-/* 1. Stoic monotone palette: warm alabaster paper & ink (only red is the Drift logo dot) */
+/* 1. Monotone alabaster paper & ink palette (light and dark safe) */
 :root {
-  --jm-colour-background: #f7f6f2;
-  --jm-colour-surface: #ffffff;
-  --jm-colour-surface-sunken: #eeece6;
-  --jm-colour-text: #171716;
-  --jm-colour-text-secondary: #595854;
-  --jm-colour-border: #e2dfd8;
-  --jm-colour-border-strong: #6e6c66;
-  --jm-colour-accent: #171716;
+  --jm-radius-scale: 0.25;
+  --jm-colour-background: #f5f3ec;
+  --jm-colour-surface: #fdfcf9;
+  --jm-colour-surface-sunken: #eae6dc;
+  --jm-colour-text: #161614;
+  --jm-colour-text-secondary: #585650;
+  --jm-colour-border: #d8d3c8;
+  --jm-colour-border-strong: #6b6860;
+  --jm-colour-accent: #161614;
   --jm-colour-accent-hover: #000000;
-  --jm-colour-accent-subtle: #ebe9e2;
-  --jm-colour-on-accent: #f7f6f2;
-  --jm-colour-link: #171716;
+  --jm-colour-accent-subtle: #e7e3d8;
+  --jm-colour-on-accent: #f5f3ec;
+  --jm-colour-link: #161614;
   --jm-colour-link-hover: #000000;
-  --jm-colour-focus: #171716;
+  --jm-colour-focus: #161614;
   --drift-dot-red: #d63b3b;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --jm-colour-background: #121211;
-    --jm-colour-surface: #1b1b19;
+    --jm-colour-background: #121210;
+    --jm-colour-surface: #1b1b18;
     --jm-colour-surface-sunken: #0b0b0a;
-    --jm-colour-text: #f2f0ea;
-    --jm-colour-text-secondary: #a8a69e;
-    --jm-colour-border: #2c2b28;
-    --jm-colour-border-strong: #85837b;
-    --jm-colour-accent: #f2f0ea;
+    --jm-colour-text: #f2efe8;
+    --jm-colour-text-secondary: #a6a39a;
+    --jm-colour-border: #2e2d28;
+    --jm-colour-border-strong: #858278;
+    --jm-colour-accent: #f2efe8;
     --jm-colour-accent-hover: #ffffff;
-    --jm-colour-accent-subtle: #252421;
-    --jm-colour-on-accent: #121211;
-    --jm-colour-link: #f2f0ea;
+    --jm-colour-accent-subtle: #24231f;
+    --jm-colour-on-accent: #121210;
+    --jm-colour-link: #f2efe8;
     --jm-colour-link-hover: #ffffff;
-    --jm-colour-focus: #f2f0ea;
+    --jm-colour-focus: #f2efe8;
     --drift-dot-red: #f06565;
   }
 }
 
 :root[data-theme="dark"] {
-  --jm-colour-background: #121211;
-  --jm-colour-surface: #1b1b19;
+  --jm-colour-background: #121210;
+  --jm-colour-surface: #1b1b18;
   --jm-colour-surface-sunken: #0b0b0a;
-  --jm-colour-text: #f2f0ea;
-  --jm-colour-text-secondary: #a8a69e;
-  --jm-colour-border: #2c2b28;
-  --jm-colour-border-strong: #85837b;
-  --jm-colour-accent: #f2f0ea;
+  --jm-colour-text: #f2efe8;
+  --jm-colour-text-secondary: #a6a39a;
+  --jm-colour-border: #2e2d28;
+  --jm-colour-border-strong: #858278;
+  --jm-colour-accent: #f2efe8;
   --jm-colour-accent-hover: #ffffff;
-  --jm-colour-accent-subtle: #252421;
-  --jm-colour-on-accent: #121211;
-  --jm-colour-link: #f2f0ea;
+  --jm-colour-accent-subtle: #24231f;
+  --jm-colour-on-accent: #121210;
+  --jm-colour-link: #f2efe8;
   --jm-colour-link-hover: #ffffff;
-  --jm-colour-focus: #f2f0ea;
+  --jm-colour-focus: #f2efe8;
   --drift-dot-red: #f06565;
 }
 
-/* 2. Interim pattern: .jm-chip / .jm-chip-group (to log in ui-kit COMPONENT_REQUESTS.md) */
+/* Subtle paper grain over the canvas */
+body {
+  background-color: var(--jm-colour-background);
+  background-image: radial-gradient(var(--jm-colour-border) 0.5px, transparent 0.5px);
+  background-size: 18px 18px;
+}
+
+/* 2. Interim pattern: .jm-chip / .jm-chip-group (crisp stationery index tabs) */
 .jm-chip-group {
   display: flex;
   flex-wrap: wrap;
@@ -75,7 +84,7 @@
   min-height: 2.5rem;
   padding: var(--jm-space-2) var(--jm-space-4);
   border: var(--jm-border-width) solid var(--jm-colour-border-strong);
-  border-radius: var(--jm-radius-pill);
+  border-radius: 2px;
   background-color: var(--jm-colour-surface);
   color: var(--jm-colour-text);
   font-family: var(--jm-font-family);
@@ -84,14 +93,15 @@
   line-height: var(--jm-line-height-tight);
   cursor: pointer;
   transition:
+    transform var(--jm-duration-fast) ease,
+    box-shadow var(--jm-duration-fast) ease,
     background-color var(--jm-duration-fast) ease,
-    border-color var(--jm-duration-fast) ease,
     color var(--jm-duration-fast) ease;
 }
 
 .jm-chip:hover {
-  border-color: var(--jm-colour-accent);
-  background-color: var(--jm-colour-accent-subtle);
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0 var(--jm-colour-text);
 }
 
 .jm-chip:focus-visible {
@@ -105,6 +115,8 @@
   background-color: var(--jm-colour-accent);
   border-color: var(--jm-colour-accent);
   color: var(--jm-colour-on-accent);
+  transform: none;
+  box-shadow: none;
 }
 
 .jm-chip[aria-pressed="true"]:hover,
@@ -116,11 +128,11 @@
 }
 
 .jm-chip:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
-/* 3. Interim pattern: .jm-calendar (Monday-to-Sunday month grid; to log in COMPONENT_REQUESTS.md) */
+/* 3. Interim pattern: .jm-calendar (Monday-to-Sunday month grid) */
 .jm-calendar {
   display: grid;
   gap: var(--jm-space-3);
@@ -173,7 +185,7 @@
   min-height: 2.75rem;
   padding: var(--jm-space-1);
   border: var(--jm-border-width) solid transparent;
-  border-radius: var(--jm-radius-md);
+  border-radius: 2px;
   background-color: transparent;
   color: var(--jm-colour-text);
   font-family: var(--jm-font-family);
@@ -181,10 +193,7 @@
   font-variant-numeric: tabular-nums;
   line-height: 1;
   cursor: pointer;
-  transition:
-    background-color var(--jm-duration-fast) ease,
-    border-color var(--jm-duration-fast) ease,
-    color var(--jm-duration-fast) ease;
+  transition: background-color var(--jm-duration-fast) ease, border-color var(--jm-duration-fast) ease;
 }
 
 .jm-calendar__day:hover {
@@ -199,7 +208,7 @@
 
 .jm-calendar__day--outside {
   color: var(--jm-colour-text-secondary);
-  opacity: 0.6;
+  opacity: 0.55;
 }
 
 .jm-calendar__day--logged {
@@ -220,13 +229,6 @@
   color: var(--jm-colour-on-accent);
 }
 
-.jm-calendar__day[aria-pressed="true"]:hover,
-.jm-calendar__day--selected:hover {
-  background-color: var(--jm-colour-accent-hover);
-  border-color: var(--jm-colour-accent-hover);
-  color: var(--jm-colour-on-accent);
-}
-
 .jm-calendar__dot {
   width: 0.3125rem;
   height: 0.3125rem;
@@ -244,14 +246,7 @@
   border-top: var(--jm-border-width) solid var(--jm-colour-border);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .jm-chip,
-  .jm-calendar__day {
-    transition: none;
-  }
-}
-
-/* 4. Stoic monotone notebook layout */
+/* 4. Pocket stationery / printed diary layout */
 .jm-header {
   background-color: var(--jm-colour-background);
   border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
@@ -260,11 +255,10 @@
 .drift-brand {
   display: inline-flex;
   align-items: baseline;
-  gap: 0.125rem;
   font-family: var(--jm-font-family-heading);
   font-size: var(--jm-font-size-xl);
   font-weight: var(--jm-font-weight-bold);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   text-decoration: none;
 }
 
@@ -274,103 +268,145 @@
   height: 0.4375rem;
   border-radius: var(--jm-radius-pill);
   background-color: var(--drift-dot-red);
-  margin-left: 0.125rem;
+  margin-left: 0.15rem;
 }
 
 .drift-nav-list {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--jm-space-2);
+  gap: var(--jm-space-3);
 }
 
 .drift-nav-link {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   min-height: 2.5rem;
-  padding: 0 var(--jm-space-3);
-  border-radius: var(--jm-radius-pill);
+  padding: 0 var(--jm-space-1);
+  border-bottom: 2px solid transparent;
   font-size: var(--jm-font-size-sm);
   font-weight: var(--jm-font-weight-medium);
   text-decoration: none;
   color: var(--jm-colour-text-secondary);
-  transition: background-color var(--jm-duration-fast) ease, color var(--jm-duration-fast) ease;
+  transition: color var(--jm-duration-fast) ease, border-color var(--jm-duration-fast) ease;
 }
 
 .drift-nav-link:hover {
-  background-color: var(--jm-colour-accent-subtle);
   color: var(--jm-colour-text);
+  border-bottom-color: var(--jm-colour-border-strong);
 }
 
 .drift-nav-link[aria-current="page"] {
-  background-color: var(--jm-colour-accent);
-  color: var(--jm-colour-on-accent);
+  color: var(--jm-colour-text);
+  border-bottom-color: var(--jm-colour-text);
+  font-weight: var(--jm-font-weight-semibold);
 }
 
 .drift-icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  min-height: 2.5rem;
+  width: 2.35rem;
+  height: 2.35rem;
+  min-height: 2.35rem;
   padding: 0;
-  border-radius: var(--jm-radius-pill);
+  border-radius: 2px;
   border-color: var(--jm-colour-border);
-  background-color: transparent;
+  background-color: var(--jm-colour-surface);
 }
 
 .drift-icon-btn svg {
-  width: 1.125rem;
-  height: 1.125rem;
+  width: 1.05rem;
+  height: 1.05rem;
 }
 
 .drift-notebook {
-  max-width: 40rem;
+  max-width: 42rem;
   margin-inline: auto;
-  padding-block: var(--jm-space-6) var(--jm-space-8);
+  padding: var(--jm-space-6) var(--jm-space-6) var(--jm-space-8);
+  background-color: var(--jm-colour-surface);
+  border: var(--jm-border-width) solid var(--jm-colour-border);
+  box-shadow: 4px 4px 0 var(--jm-colour-surface-sunken);
 }
 
-.drift-day-header {
-  text-align: center;
-  padding-bottom: var(--jm-space-5);
-  border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
+/* Asymmetric printed-diary masthead */
+.drift-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--jm-space-4);
+  padding-bottom: var(--jm-space-4);
+  border-bottom: 3px double var(--jm-colour-border-strong);
 }
 
-.drift-eyebrow {
+.drift-masthead__date {
+  display: flex;
+  align-items: baseline;
+  gap: var(--jm-space-3);
+}
+
+.drift-masthead__num {
+  font-family: var(--jm-font-family-heading);
+  font-size: clamp(2.75rem, 6vw, 3.75rem);
+  font-weight: var(--jm-font-weight-normal);
+  font-variant-numeric: tabular-nums;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  color: var(--jm-colour-text);
+}
+
+.drift-masthead__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.drift-masthead__weekday {
+  font-family: var(--jm-font-family-heading);
+  font-size: var(--jm-font-size-lg);
+  font-style: italic;
+  color: var(--jm-colour-text);
   margin: 0;
+}
+
+.drift-masthead__month {
+  font-size: var(--jm-font-size-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--jm-colour-text-secondary);
+  margin: 0;
+}
+
+.drift-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--jm-space-2);
+  padding: 0.25rem 0.6rem;
+  border: var(--jm-border-width) solid var(--jm-colour-border-strong);
   font-size: var(--jm-font-size-xs);
   font-weight: var(--jm-font-weight-semibold);
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--jm-colour-text-secondary);
 }
 
-.drift-day-header h1 {
-  margin: var(--jm-space-1) 0 0;
-  font-size: var(--jm-font-size-3xl);
-  letter-spacing: -0.02em;
-}
-
+/* Ledger-style Moments colophon (no pill soup) */
 .drift-moments {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--jm-space-2);
+  align-items: center;
+  gap: var(--jm-space-2) var(--jm-space-4);
   list-style: none;
-  margin: var(--jm-space-4) 0 0;
-  padding: 0;
+  margin: 0;
+  padding: var(--jm-space-3) 0;
+  border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
 }
 
 .drift-moment {
   display: inline-flex;
   align-items: center;
   gap: var(--jm-space-2);
-  padding: var(--jm-space-1) var(--jm-space-3);
-  background-color: transparent;
-  border: var(--jm-border-width) solid var(--jm-colour-border);
-  border-radius: var(--jm-radius-pill);
   font-size: var(--jm-font-size-xs);
   color: var(--jm-colour-text-secondary);
 }
@@ -388,6 +424,7 @@
   height: 100%;
 }
 
+/* Ritual prompt stage */
 .drift-ritual-bar {
   display: flex;
   flex-wrap: wrap;
@@ -401,15 +438,14 @@
   align-items: center;
   gap: var(--jm-space-3);
   font-size: var(--jm-font-size-xs);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .drift-ritual-track {
   display: inline-block;
-  width: 5.5rem;
-  height: 0.25rem;
-  border-radius: var(--jm-radius-pill);
+  width: 5rem;
+  height: 2px;
   background-color: var(--jm-colour-border);
   overflow: hidden;
 }
@@ -418,18 +454,13 @@
   display: block;
   height: 100%;
   background-color: var(--jm-colour-accent);
-  border-radius: var(--jm-radius-pill);
   transition: width var(--jm-duration-normal) ease;
 }
 
 .drift-prompts__list {
   display: grid;
   gap: var(--jm-space-7);
-  padding-block: var(--jm-space-4);
-}
-
-.drift-prompt {
-  padding-top: var(--jm-space-1);
+  padding-block: var(--jm-space-3);
 }
 
 .drift-prompt__eyebrow {
@@ -437,7 +468,7 @@
   font-size: var(--jm-font-size-xs);
   font-weight: var(--jm-font-weight-semibold);
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
 }
 
 .drift-prompt__question {
@@ -445,7 +476,7 @@
   font-family: var(--jm-font-family-heading);
   font-size: var(--jm-font-size-2xl);
   font-weight: var(--jm-font-weight-normal);
-  line-height: var(--jm-line-height-tight);
+  line-height: 1.25;
   color: var(--jm-colour-text);
   margin: 0 0 var(--jm-space-4);
 }
@@ -469,11 +500,7 @@
   min-height: 2.5rem;
   width: 11rem;
   padding: var(--jm-space-1) var(--jm-space-3);
-  border-radius: var(--jm-radius-pill);
-}
-
-.drift-prompts {
-  padding-top: var(--jm-space-2);
+  border-radius: 2px;
 }
 
 .drift-signal-grid {
@@ -499,24 +526,33 @@
   padding: 0 var(--jm-space-1);
 }
 
-.drift-actions {
-  padding-top: var(--jm-space-2);
-}
-
+/* Tactile printed snapshot frame */
 .drift-photo-frame {
   background-color: var(--jm-colour-surface-sunken);
   border: var(--jm-border-width) solid var(--jm-colour-border);
-  border-radius: var(--jm-radius-lg);
+  border-radius: 2px;
   padding: var(--jm-space-5);
 }
 
-.drift-photo-thumb-btn {
+.drift-photo-print {
   display: inline-block;
+  padding: var(--jm-space-2) var(--jm-space-2) var(--jm-space-4);
+  background-color: var(--jm-colour-surface);
+  border: var(--jm-border-width) solid var(--jm-colour-border);
+  box-shadow: 3px 4px 0 var(--jm-colour-border);
+  transform: rotate(-0.8deg);
+  transition: transform var(--jm-duration-normal) ease;
+}
+
+.drift-photo-print:hover {
+  transform: rotate(0deg);
+}
+
+.drift-photo-thumb-btn {
+  display: block;
   padding: 0;
-  border: var(--jm-border-width) solid var(--jm-colour-border-strong);
-  border-radius: var(--jm-radius-md);
+  border: 0;
   background: transparent;
-  overflow: hidden;
   cursor: pointer;
 }
 
@@ -528,12 +564,21 @@
 .drift-photo-thumb {
   display: block;
   width: 100%;
-  max-width: 24rem;
+  max-width: 22rem;
   height: auto;
 }
 
 .drift-photo-thumb--compact {
-  max-width: 14rem;
+  max-width: 13rem;
+}
+
+.drift-photo-caption {
+  display: block;
+  margin-top: var(--jm-space-2);
+  font-size: var(--jm-font-size-xs);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: var(--jm-colour-text-secondary);
 }
 
 .drift-photo-lightbox-img {
@@ -541,7 +586,10 @@
   width: 100%;
   max-height: 70vh;
   object-fit: contain;
-  border-radius: var(--jm-radius-md);
+}
+
+.drift-actions {
+  padding-top: var(--jm-space-2);
 }
 
 .drift-stream {
@@ -566,7 +614,7 @@
   color: var(--jm-colour-text);
 }
 
-/* 5. Figma-style Design Review mode (strictly --jm-* tokens) */
+/* 5. Figma-style Design Review mode */
 .drift-review-active [data-review-id] {
   position: relative;
   cursor: crosshair;
@@ -584,7 +632,6 @@
   background-color: var(--jm-colour-surface);
   border-top: var(--jm-border-width) solid var(--jm-colour-border-strong);
   padding: var(--jm-space-3) var(--jm-space-4);
-  box-shadow: var(--jm-shadow-md);
 }
 
 .drift-review-bar__inner {
@@ -629,7 +676,7 @@
   justify-content: center;
   width: 1.75rem;
   height: 1.75rem;
-  border-radius: var(--jm-radius-pill);
+  border-radius: 2px;
   background-color: var(--jm-colour-accent);
   color: var(--jm-colour-on-accent);
   font-size: var(--jm-font-size-xs);
@@ -641,7 +688,6 @@
   position: absolute;
   transform: translate(-50%, -50%);
   border: var(--jm-border-width-thick) solid var(--jm-colour-surface);
-  box-shadow: var(--jm-shadow-md);
   pointer-events: auto;
   cursor: pointer;
 }
@@ -652,8 +698,8 @@
   padding: var(--jm-space-3);
   background-color: var(--jm-colour-surface);
   border: var(--jm-border-width) solid var(--jm-colour-border-strong);
-  border-radius: var(--jm-radius-md);
-  box-shadow: var(--jm-shadow-lg);
+  border-radius: 2px;
+  box-shadow: 4px 4px 0 var(--jm-colour-surface-sunken);
   pointer-events: auto;
 }
 
@@ -670,5 +716,11 @@
   cursor: pointer;
 }
 
-
-
+@media (prefers-reduced-motion: reduce) {
+  .jm-chip,
+  .jm-calendar__day,
+  .drift-photo-print {
+    transition: none;
+    transform: none;
+  }
+}
