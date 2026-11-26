@@ -1,9 +1,12 @@
+import { buildWeeklyDigestMarkdown, computePersonalInsights } from '../services/insights.js';
+import { downloadMarkdown } from '../services/export.js';
 import { escapeHtml } from '../utils/dates.js';
 
 export function renderLookingBackView(container, store) {
   const state = store.getState();
   const logged = state.days.filter((d) => d.savedAt || d.mood || d.note);
   const withPhotos = state.days.filter((d) => Boolean(d.photo));
+  const insights = computePersonalInsights(state.days);
 
   const avgSleep =
     state.days.length > 0
@@ -43,7 +46,7 @@ export function renderLookingBackView(container, store) {
       <dl class="jm-figures" data-review-id="looking-back-figures" data-review-label="Looking back summary figures">
         <div>
           <dt>Days logged</dt>
-          <dd class="jm-num">${logged.length}<span class="jm-figures__note">of ${state.days.length} sample days</span></dd>
+          <dd class="jm-num">${logged.length}<span class="jm-figures__note">of ${state.days.length} recorded</span></dd>
         </div>
         <div>
           <dt>Photo moments</dt>
@@ -59,9 +62,16 @@ export function renderLookingBackView(container, store) {
         </div>
       </dl>
 
+      <section class="jm-stack jm-stack--tight" aria-label="Quiet patterns">
+        <h2>Patterns</h2>
+        <ul class="drift-patterns-list">
+          ${insights.map((line) => `<li>${escapeHtml(line)}</li>`).join('')}
+        </ul>
+      </section>
+
       <figure class="jm-chart" data-review-id="looking-back-energy" data-review-label="Energy check-ins chart">
         <figcaption class="jm-chart__title">Energy check-ins</figcaption>
-        <p class="jm-chart__note">Count of logged days by energy word</p>
+        <p class="jm-chart__note">Count of logged days by word</p>
         ${
           sortedMoods.length > 0
             ? `<ul class="jm-bars">
@@ -104,6 +114,19 @@ export function renderLookingBackView(container, store) {
             : '<p class="jm-secondary-text">No evening tags recorded yet.</p>'
         }
       </figure>
+
+      <section class="jm-stack jm-stack--tight" aria-label="Weekly digest">
+        <h2>Weekly digest</h2>
+        <p class="jm-secondary-text">Download a single Monday-to-Sunday summary note for Obsidian or your archive.</p>
+        <div>
+          <button type="button" class="jm-button jm-button--secondary" data-export-weekly>Export weekly digest (.md)</button>
+        </div>
+      </section>
     </div>
   `;
+
+  container.querySelector('[data-export-weekly]')?.addEventListener('click', () => {
+    const md = buildWeeklyDigestMarkdown(state.days);
+    downloadMarkdown('drift-weekly-digest.md', md);
+  });
 }

@@ -7,6 +7,7 @@ import { renderLookingBackView } from './views/looking-back.js';
 import { initDesignReview } from './components/design-review.js';
 import { QUESTION_TYPE_CATALOG } from './services/prompts.js';
 import { allEntriesToMarkdown, downloadMarkdown } from './services/export.js';
+import { clearPinLock, hasPinLock, setPinLock, verifyPinLock } from './services/pin-lock.js';
 import { signInWithMagicLink, signOutSupabase } from './services/supabase.js';
 import { escapeHtml, formatDayHeading, shiftDay } from './utils/dates.js';
 
@@ -123,6 +124,27 @@ function renderSettingsDialog(state) {
     </section>
 
     <section class="jm-stack">
+      <h3>Privacy lock</h3>
+      ${
+        hasPinLock()
+          ? `<p class="jm-secondary-text">A local 4 to 6 digit PIN is active on this browser.</p>
+             <div class="jm-cluster">
+               <button type="button" class="jm-button jm-button--secondary" data-lock-now>Lock now</button>
+               <button type="button" class="jm-button jm-button--secondary" data-pin-clear>Remove PIN</button>
+             </div>`
+          : `<form class="jm-stack jm-stack--tight" data-pin-set-form>
+               <div class="jm-field">
+                 <label class="jm-label" for="pref-pin">Set 4 to 6 digit PIN</label>
+                 <input class="jm-input jm-input--width-10" id="pref-pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" required placeholder="1234">
+               </div>
+               <div>
+                 <button type="submit" class="jm-button jm-button--secondary">Enable PIN lock</button>
+               </div>
+             </form>`
+      }
+    </section>
+
+    <section class="jm-stack">
       <h3>Export journal</h3>
       <p class="jm-secondary-text">
         Download your logged days as plain Markdown with YAML frontmatter (ready for Obsidian).
@@ -133,10 +155,38 @@ function renderSettingsDialog(state) {
     </section>
 
     <section class="jm-stack">
+      <h3>Connected sources</h3>
+      <p class="jm-secondary-text">
+        Phase 2 adapters: POST Apple Health data from an iOS Shortcut to <code>/api/signals</code>, or configure Google, Spotify, and Web Push env vars in Vercel.
+      </p>
+    </section>
+
+    <section class="jm-stack">
       <h3>Cloud sync (Supabase)</h3>
       ${syncSection}
     </section>
   `;
+
+  settingsBody.querySelector('[data-lock-now]')?.addEventListener('click', () => {
+    document.getElementById('settings-dialog')?.close();
+    mountPinGate();
+  });
+
+  settingsBody.querySelector('[data-pin-clear]')?.addEventListener('click', () => {
+    clearPinLock();
+    renderSettingsDialog(store.getState());
+  });
+
+  settingsBody.querySelector('[data-pin-set-form]')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const pin = String(new FormData(event.target).get('pin') || '').trim();
+    try {
+      await setPinLock(pin);
+      renderSettingsDialog(store.getState());
+    } catch {
+      // Ignore invalid PIN
+    }
+  });
 
   settingsBody.querySelector('[data-export-all]')?.addEventListener('click', () => {
     const md = allEntriesToMarkdown(store.getState().days);
@@ -300,6 +350,51 @@ document.addEventListener('keydown', (event) => {
     store.toggleFocusMode();
   }
 });
+
+function mountPinGate() {
+  if (!hasPinLock() || document.querySelector('.drift-pin-gate')) return;
+  const gate = document.createElement('div');
+  gate.className = 'drift-pin-gate';
+  gate.setAttribute('role', 'dialog');
+  gate.setAttribute('aria-modal', 'true');
+  gate.setAttribute('aria-label', 'Unlock drift');
+  gate.innerHTML = `
+    <form class="drift-pin-card jm-stack">
+      <div class="drift-brand"><span>drift</span><span class="drift-brand__dot" aria-hidden="true"></span></div>
+      <div class="jm-field">
+        <label class="jm-label" for="unlock-pin">Enter PIN</label>
+        <input class="jm-input jm-input--width-10" id="unlock-pin" name="pin" type="password" inputmode="numeric" maxlength="6" required autofocus>
+      </div>
+      <p class="jm-error-message" data-pin-error hidden>Incorrect PIN.</p>
+      <div>
+        <button type="submit" class="jm-button">Unlock</button>
+      </div>
+    </form>
+  `;
+  document.body.appendChild(gate);
+
+  const input = gate.querySelector('#unlock-pin');
+  const errEl = gate.querySelector('[data-pin-error]');
+  input?.focus();
+
+  gate.querySelector('form')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const ok = await verifyPinLock(input?.value || '');
+    if (ok) {
+      gate.remove();
+    } else if (errEl) {
+      errEl.hidden = false;
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+    }
+  });
+}
+
+if (hasPinLock()) {
+  mountPinGate();
+}
 
 // Register offline service worker in production builds
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

@@ -253,7 +253,14 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
               </details>
 
               <div class="jm-field" data-review-id="ruled-note" data-review-label="Margin note">
-                <label class="drift-prompt__question" for="drift-note">Margin note</label>
+                <div class="drift-note-header">
+                  <label class="drift-prompt__question" for="drift-note">Margin note</label>
+                  ${
+                    typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)
+                      ? '<button type="button" class="jm-button jm-button--secondary" data-dictate-note>Dictate</button>'
+                      : ''
+                  }
+                </div>
                 <textarea
                   class="jm-textarea drift-ruled-note"
                   id="drift-note"
@@ -479,6 +486,38 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
       }),
       { syncRemote: true }
     );
+  });
+
+  const dictateBtn = container.querySelector('[data-dictate-note]');
+  dictateBtn?.addEventListener('click', () => {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec || !noteInput) return;
+    const rec = new SpeechRec();
+    rec.lang = 'en-GB';
+    rec.interimResults = false;
+    dictateBtn.textContent = 'Listening...';
+    dictateBtn.disabled = true;
+    rec.onresult = (event) => {
+      const transcript = event.results?.[0]?.[0]?.transcript || '';
+      if (transcript) {
+        const prefix = noteInput.value.trim() ? `${noteInput.value.trim()} ` : '';
+        noteInput.value = `${prefix}${transcript}`;
+        store.updateDay(
+          day.date,
+          (current) => ({ ...current, note: noteInput.value, savedAt: new Date().toISOString() }),
+          { syncRemote: true }
+        );
+      }
+    };
+    rec.onend = () => {
+      dictateBtn.textContent = 'Dictate';
+      dictateBtn.disabled = false;
+    };
+    rec.onerror = () => {
+      dictateBtn.textContent = 'Dictate';
+      dictateBtn.disabled = false;
+    };
+    rec.start();
   });
 
   const photoInput = container.querySelector('#drift-photo-input');

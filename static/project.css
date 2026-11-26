@@ -740,6 +740,76 @@ body {
   cursor: pointer;
 }
 
+.drift-note-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--jm-space-3);
+}
+
+.drift-memory-whisper {
+  padding: var(--jm-space-3) var(--jm-space-4);
+  background-color: var(--jm-colour-surface-sunken);
+  border-left: var(--jm-border-width-thick) solid var(--jm-colour-border-strong);
+}
+
+.drift-memory-whisper__text {
+  margin: var(--jm-space-1) 0 0;
+  font-family: var(--jm-font-family-heading);
+  font-style: italic;
+}
+
+.drift-contact-sheet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--jm-space-3);
+}
+
+.drift-contact-frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jm-space-1);
+  padding: var(--jm-space-1) var(--jm-space-1) var(--jm-space-2);
+  background-color: var(--jm-colour-surface);
+  border: var(--jm-border-width) solid var(--jm-colour-border);
+  box-shadow: 2px 2px 0 var(--jm-colour-surface-sunken);
+  cursor: pointer;
+  font-size: var(--jm-font-size-xs);
+  color: var(--jm-colour-text-secondary);
+}
+
+.drift-contact-frame img {
+  width: 6.5rem;
+  height: 4.5rem;
+  object-fit: cover;
+  display: block;
+}
+
+.drift-patterns-list {
+  margin: 0;
+  padding-left: var(--jm-space-5);
+  display: grid;
+  gap: var(--jm-space-2);
+}
+
+.drift-pin-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: var(--jm-space-4);
+  background-color: var(--jm-colour-background);
+}
+
+.drift-pin-card {
+  width: min(22rem, 100%);
+  padding: var(--jm-space-6);
+  background-color: var(--jm-colour-surface);
+  border: var(--jm-border-width) solid var(--jm-colour-border-strong);
+  box-shadow: 4px 4px 0 var(--jm-colour-surface-sunken);
+}
+
 @media (max-width: 40rem) {
   .drift-notebook {
     padding: var(--jm-space-4) var(--jm-space-4) var(--jm-space-6);
