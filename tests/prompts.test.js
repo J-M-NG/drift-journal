@@ -57,4 +57,24 @@ describe('prompt generation and fallback', () => {
     expect(body.source).toBe('offline');
     expect(body.prompts).toHaveLength(3);
   });
+
+  it('rejects oversized payloads on /api/prompts with 413', async () => {
+    let statusCode = 0;
+    let body = null;
+    const req = { method: 'POST', body: { padding: 'x'.repeat(20_000) } };
+    const res = {
+      status(code) {
+        statusCode = code;
+        return this;
+      },
+      json(payload) {
+        body = payload;
+        return this;
+      }
+    };
+
+    await handler(req, res);
+    expect(statusCode).toBe(413);
+    expect(body.error).toContain('too large');
+  });
 });

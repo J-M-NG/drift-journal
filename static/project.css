@@ -740,6 +740,33 @@ body {
   cursor: pointer;
 }
 
+@media (max-width: 40rem) {
+  .drift-notebook {
+    padding: var(--jm-space-4) var(--jm-space-4) var(--jm-space-6);
+    border-left: 0;
+    border-right: 0;
+    box-shadow: none;
+  }
+
+  .drift-nav-list {
+    gap: var(--jm-space-2);
+  }
+
+  .drift-nav-link {
+    font-size: var(--jm-font-size-xs);
+    padding: 0 var(--jm-space-1);
+  }
+
+  .drift-masthead {
+    align-items: flex-start;
+  }
+
+  .drift-masthead__controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .jm-chip,
   .jm-calendar__day,

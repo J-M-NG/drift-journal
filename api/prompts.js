@@ -2,15 +2,41 @@ import { buildOfflinePrompts, normaliseQuestionPrefs } from '../src/services/pro
 import { normaliseSignals } from '../src/services/signals.js';
 
 const DEFAULT_MODEL = 'gemini-2.5-flash-lite';
+const MAX_PAYLOAD_CHARS = 16_000;
+const REQUEST_TIMEOUT_MS = 8_000;
 
 function buildSystemPrompt(prefs) {
   return [
     'You write calm, low-effort daily journal check-ins in British English.',
     'Never use emojis or em dashes. Keep 24-hour times.',
-    `Given a JSON snapshot of passive daily signals (Google, Spotify, Health), return JSON with:`,
-    `- daySnapshot: 1 short, gentle sentence summarising the day in second person ("You...").`,
+    'Given a JSON snapshot of passive daily signals (Google, Spotify, Health), return JSON with:',
+    '- daySnapshot: 1 short, gentle sentence summarising the day in second person ("You...").',
     `- prompts: an array of exactly ${prefs.questionCount} tap-first prompts focusing on [${prefs.questionTypes.join(', ')}], each with { id, question, mode ("single" or "multi"), options (3 to 4 short chip labels) }.`
   ].join(' ');
+}
+
+function sanitiseSignalsForApi(signals) {
+  const clampStr = (s, max = 80) => String(s || '').trim().slice(0, max);
+  const clampList = (arr) => (Array.isArray(arr) ? arr.slice(0, 6).map((x) => clampStr(x)) : []);
+  return {
+    date: clampStr(signals.date, 10),
+    google: {
+      meetingsCount: signals.google.meetingsCount,
+      meetingHours: signals.google.meetingHours,
+      events: clampList(signals.google.events),
+      bookings: clampList(signals.google.bookings)
+    },
+    spotify: {
+      listeningMinutes: signals.spotify.listeningMinutes,
+      topVibe: clampStr(signals.spotify.topVibe, 40),
+      artists: clampList(signals.spotify.artists)
+    },
+    health: {
+      sleepHours: signals.health.sleepHours,
+      workout: clampStr(signals.health.workout, 60),
+      steps: signals.health.steps
+    }
+  };
 }
 
 export default async function handler(req, res) {
@@ -18,7 +44,12 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const signals = normaliseSignals(req.body?.signals || {});
+  const rawBodyStr = JSON.stringify(req.body || {});
+  if (rawBodyStr.length > MAX_PAYLOAD_CHARS) {
+    return res.status(413).json({ error: 'Request payload too large' });
+  }
+
+  const signals = sanitiseSignalsForApi(normaliseSignals(req.body?.signals || {}));
   const prefs = normaliseQuestionPrefs(req.body?.preferences || {});
   const apiKey = process.env.GEMINI_API_KEY;
   const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
@@ -32,6 +63,7 @@ export default async function handler(req, res) {
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       body: JSON.stringify({
         systemInstruction: {
           parts: [{ text: buildSystemPrompt(prefs) }]

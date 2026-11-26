@@ -8,7 +8,7 @@ import { initDesignReview } from './components/design-review.js';
 import { QUESTION_TYPE_CATALOG } from './services/prompts.js';
 import { allEntriesToMarkdown, downloadMarkdown } from './services/export.js';
 import { signInWithMagicLink, signOutSupabase } from './services/supabase.js';
-import { escapeHtml, formatDayHeading } from './utils/dates.js';
+import { escapeHtml, formatDayHeading, shiftDay } from './utils/dates.js';
 
 const store = createStore();
 const appRoot = document.getElementById('app-root');
@@ -278,3 +278,32 @@ const designReview = initDesignReview(store);
 store.initSupabaseAuth();
 render();
 designReview.refresh();
+
+// Desktop keyboard shortcuts (ignored when typing in inputs or when a dialog is open)
+document.addEventListener('keydown', (event) => {
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  const tag = event.target?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || event.target?.isContentEditable) {
+    return;
+  }
+  if (document.querySelector('dialog[open]')) return;
+
+  if (event.key === '[') {
+    store.setActiveDate(shiftDay(store.getState().activeDate, -1));
+    store.setView('today');
+  } else if (event.key === ']') {
+    store.setActiveDate(shiftDay(store.getState().activeDate, 1));
+    store.setView('today');
+  } else if (event.key === 'c') {
+    document.getElementById('calendar-dialog')?.showModal();
+  } else if (event.key === 'f' && store.getState().view === 'today') {
+    store.toggleFocusMode();
+  }
+});
+
+// Register offline service worker in production builds
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
