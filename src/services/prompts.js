@@ -5,6 +5,9 @@ export const QUESTION_TYPE_CATALOG = [
   { id: 'pace', label: 'Pace & focus' },
   { id: 'highlights', label: 'Highlights & wins' },
   { id: 'gratitude', label: 'Small gratitude' },
+  { id: 'social', label: 'Social & connection' },
+  { id: 'body', label: 'Body & movement' },
+  { id: 'unwind', label: 'Unwind & switch off' },
   { id: 'tomorrow', label: 'Tomorrow intention' }
 ];
 
@@ -14,7 +17,7 @@ export const DEFAULT_QUESTION_PREFS = {
 };
 
 export function normaliseQuestionPrefs(raw) {
-  const count = Math.min(5, Math.max(1, Number(raw?.questionCount) || DEFAULT_QUESTION_PREFS.questionCount));
+  const count = Math.min(8, Math.max(1, Number(raw?.questionCount) || DEFAULT_QUESTION_PREFS.questionCount));
   const validIds = new Set(QUESTION_TYPE_CATALOG.map((t) => t.id));
   const types = Array.isArray(raw?.questionTypes)
     ? raw.questionTypes.filter((id) => validIds.has(id))
@@ -110,6 +113,24 @@ export function buildOfflinePrompts(rawSignals, rawPrefs = DEFAULT_QUESTION_PREF
       question: 'One small thing that helped today?',
       mode: 'multi',
       options: ['A good conversation', 'Quiet moment', 'Good food or coffee', 'Time outdoors']
+    },
+    social: {
+      id: 'social',
+      question: 'How did time with people feel today?',
+      mode: 'single',
+      options: ['Connected', 'Short catch-ups', 'Mostly solo', 'Needed quiet']
+    },
+    body: {
+      id: 'body',
+      question: 'How did your body feel by evening?',
+      mode: 'single',
+      options: ['Rested', 'Moved plenty', 'A bit stiff', 'Ready for sleep']
+    },
+    unwind: {
+      id: 'unwind',
+      question: 'How are you switching off tonight?',
+      mode: 'multi',
+      options: ['Away from screens', 'Music or reading', 'Taking it slow', 'Early night']
     },
     tomorrow: {
       id: 'tomorrow',

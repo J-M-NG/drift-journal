@@ -81,15 +81,23 @@ function renderSettingsDialog(state) {
       <h3>Journal questions</h3>
       <form class="jm-stack" data-question-prefs-form>
         <div class="jm-field">
-          <label class="jm-label" for="pref-question-count">Number of daily questions</label>
-          <select class="jm-select jm-input--width-10" id="pref-question-count" name="questionCount">
-            ${[1, 2, 3, 4, 5]
-              .map(
-                (n) =>
-                  `<option value="${n}" ${prefs.questionCount === n ? 'selected' : ''}>${n} ${n === 1 ? 'question' : 'questions'}</option>`
-              )
-              .join('')}
-          </select>
+          <label class="jm-label" for="pref-question-count">
+            Number of daily questions: <output class="jm-num" id="pref-question-count-out" for="pref-question-count">${prefs.questionCount}</output>
+          </label>
+          <div class="drift-slider-row">
+            <span class="jm-secondary-text jm-num">1</span>
+            <input
+              class="drift-slider"
+              id="pref-question-count"
+              name="questionCount"
+              type="range"
+              min="1"
+              max="8"
+              step="1"
+              value="${prefs.questionCount}"
+            >
+            <span class="jm-secondary-text jm-num">8</span>
+          </div>
         </div>
 
         <fieldset class="jm-fieldset">
@@ -120,6 +128,13 @@ function renderSettingsDialog(state) {
   `;
 
   const prefsForm = settingsBody.querySelector('[data-question-prefs-form]');
+  const slider = settingsBody.querySelector('#pref-question-count');
+  const sliderOut = settingsBody.querySelector('#pref-question-count-out');
+  slider?.addEventListener('input', () => {
+    if (sliderOut) {
+      sliderOut.textContent = slider.value;
+    }
+  });
   prefsForm?.addEventListener('submit', (event) => {
     event.preventDefault();
     const fd = new FormData(prefsForm);

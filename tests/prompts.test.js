@@ -17,13 +17,13 @@ describe('prompt generation and fallback', () => {
     expect(result.prompts[2].options[0]).toBe('Pottery class at 19:00');
   });
 
-  it('respects custom questionCount and questionTypes preferences', () => {
+  it('respects custom questionCount and questionTypes preferences up to 8', () => {
     const result = buildOfflinePrompts(
       { date: '2026-11-26' },
-      { questionCount: 5, questionTypes: ['gratitude', 'tomorrow'] }
+      { questionCount: 8, questionTypes: ['gratitude', 'tomorrow'] }
     );
 
-    expect(result.prompts).toHaveLength(5);
+    expect(result.prompts).toHaveLength(8);
     expect(result.prompts[0].id).toBe('gratitude');
     expect(result.prompts[1].id).toBe('tomorrow');
   });

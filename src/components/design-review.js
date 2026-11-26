@@ -1,6 +1,7 @@
 import { escapeHtml } from '../utils/dates.js';
 
 const REVIEW_STORAGE_KEY = 'drift.review.comments.v1';
+const REVIEW_ACTIVE_KEY = 'drift.review.active.v1';
 
 function loadComments() {
   try {
@@ -20,8 +21,17 @@ function saveComments(comments) {
   }
 }
 
+function loadActiveState() {
+  if (new URLSearchParams(window.location.search).get('review') === '1') return true;
+  try {
+    return window.localStorage.getItem(REVIEW_ACTIVE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
 export function initDesignReview(store) {
-  let active = new URLSearchParams(window.location.search).get('review') === '1';
+  let active = loadActiveState();
   let comments = loadComments();
   let draftTarget = null;
 
@@ -36,6 +46,11 @@ export function initDesignReview(store) {
 
   function setReviewActive(next) {
     active = next;
+    try {
+      window.localStorage.setItem(REVIEW_ACTIVE_KEY, String(active));
+    } catch {
+      // Ignore storage errors
+    }
     document.body.classList.toggle('drift-review-active', active);
     if (!active) {
       draftTarget = null;
@@ -69,6 +84,10 @@ export function initDesignReview(store) {
   function renderOverlay() {
     const view = store.getState().view;
     const viewComments = comments.filter((c) => c.view === view);
+    const closedLabel =
+      comments.length > 0
+        ? `Review UI (${comments.length} ${comments.length === 1 ? 'pin' : 'pins'})`
+        : 'Review UI (pins)';
 
     toolbar.innerHTML = `
       <div class="drift-review-bar__inner">
@@ -78,7 +97,7 @@ export function initDesignReview(store) {
             class="jm-button ${active ? '' : 'jm-button--secondary'}"
             data-review-toggle
             aria-pressed="${active ? 'true' : 'false'}"
-          >${active ? 'Exit review mode' : 'Review UI (pins)'}</button>
+          >${active ? 'Exit review mode' : closedLabel}</button>
           ${
             active
               ? `<span class="jm-tag jm-tag--info">${comments.length} ${comments.length === 1 ? 'pin' : 'pins'}</span>
