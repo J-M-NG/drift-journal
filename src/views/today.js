@@ -1,8 +1,51 @@
 import { DEMO_SNAP_IMAGES, EVENING_TAG_OPTIONS, TODAY_DATE } from '../data/sample-days.js';
 import { bindSignalEditor, renderSignalEditor } from '../components/signal-editor.js';
 import { formatCurrentTime24h, generateRandomPingTime, readAndResizeImage } from '../services/photo-ping.js';
-import { listSignalBullets } from '../services/signals.js';
+import { listSignalMoments } from '../services/signals.js';
 import { escapeHtml, formatDayHeading } from '../utils/dates.js';
+
+const MOMENT_ICONS = {
+  sleep: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`,
+  calendar: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`,
+  event: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15 9 22 9.5 16.5 14.5 18 22 12 18.2 6 22 7.5 14.5 2 9.5 9 9 12 2"></polygon></svg>`,
+  activity: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>`,
+  music: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>`
+};
+
+function renderPromptFieldset(prompt, day, stepLabel = '') {
+  const selected = Array.isArray(day.answers?.[prompt.id]) ? day.answers[prompt.id] : [];
+  const allOptions = [...new Set([...(prompt.options || []), ...selected])];
+
+  return `
+    <fieldset class="jm-fieldset drift-prompt" data-review-id="prompt-${escapeHtml(prompt.id)}" data-review-label="Tap prompt: ${escapeHtml(prompt.id)}">
+      ${stepLabel ? `<p class="drift-prompt__eyebrow jm-secondary-text">${escapeHtml(stepLabel)}</p>` : ''}
+      <legend class="drift-prompt__question">${escapeHtml(prompt.question)}</legend>
+      <div class="jm-chip-group" role="group" aria-label="${escapeHtml(prompt.question)}">
+        ${allOptions
+          .map((option) => {
+            const pressed = selected.includes(option);
+            return `
+              <button
+                type="button"
+                class="jm-chip"
+                data-prompt-id="${escapeHtml(prompt.id)}"
+                data-prompt-mode="${escapeHtml(prompt.mode || 'single')}"
+                data-option="${escapeHtml(option)}"
+                aria-pressed="${pressed ? 'true' : 'false'}"
+              >${escapeHtml(option)}</button>
+            `;
+          })
+          .join('')}
+        <button
+          type="button"
+          class="jm-chip"
+          data-custom-trigger="${escapeHtml(prompt.id)}"
+          data-custom-mode="${escapeHtml(prompt.mode || 'single')}"
+        >+ Custom</button>
+      </div>
+    </fieldset>
+  `;
+}
 
 export function renderTodayView(container, store, { openPhotoLightbox }) {
   const state = store.getState();
@@ -10,8 +53,33 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
   const isToday = day.date === TODAY_DATE;
   const statusWord = day.savedAt ? 'Saved' : 'Draft';
   const statusClass = day.savedAt ? 'jm-tag--success' : 'jm-tag--info';
-  const modeLabel = state.storageMode === 'supabase' ? 'Cloud synced' : 'Demo mode';
-  const signalBullets = listSignalBullets(day.signals);
+  const moments = listSignalMoments(day.signals);
+
+  const prompts = day.prompts || [];
+  const totalPrompts = prompts.length;
+  const answeredCount = prompts.filter((p) => Array.isArray(day.answers?.[p.id]) && day.answers[p.id].length > 0).length;
+  const progressPct = totalPrompts > 0 ? Math.round((answeredCount / totalPrompts) * 100) : 0;
+
+  const focusIndex = Math.min(Math.max(0, state.focusIndex || 0), Math.max(0, totalPrompts - 1));
+  const visiblePromptsHtml = state.focusMode && totalPrompts > 0
+    ? `
+        ${renderPromptFieldset(prompts[focusIndex], day, `Question ${focusIndex + 1} of ${totalPrompts}`)}
+        <div class="drift-focus-nav">
+          <button
+            type="button"
+            class="jm-button jm-button--secondary"
+            data-focus-prev
+            ${focusIndex === 0 ? 'disabled' : ''}
+          >Previous</button>
+          <button
+            type="button"
+            class="jm-button jm-button--secondary"
+            data-focus-next
+            ${focusIndex >= totalPrompts - 1 ? 'disabled' : ''}
+          >Next question</button>
+        </div>
+      `
+    : prompts.map((p) => renderPromptFieldset(p, day)).join('');
 
   container.innerHTML = `
     <div class="jm-stack jm-stack--loose drift-notebook">
@@ -24,18 +92,26 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
           : ''
       }
 
-      <header class="jm-stack jm-stack--tight drift-day-header" data-review-id="day-header" data-review-label="Day header & reflection lead">
+      <header class="jm-stack jm-stack--tight drift-day-header" data-review-id="day-header" data-review-label="Day header & moments">
         <div class="jm-cluster">
           <span class="jm-tag ${statusClass}">${statusWord}</span>
-          <span class="jm-tag">${escapeHtml(modeLabel)}</span>
-          ${isToday ? '<span class="jm-secondary-text">Today</span>' : ''}
+          ${isToday ? '<span class="jm-secondary-text">Evening check-in</span>' : ''}
         </div>
         <h1>${escapeHtml(formatDayHeading(day.date))}</h1>
-        <p class="drift-snapshot">${escapeHtml(day.daySnapshot)}</p>
+
         ${
-          signalBullets.length > 0
-            ? `<ul class="drift-signal-bullets">
-                 ${signalBullets.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
+          moments.length > 0
+            ? `<ul class="drift-moments" aria-label="Today's moments">
+                 ${moments
+                   .map(
+                     (m) => `
+                       <li class="drift-moment">
+                         <span class="drift-moment__icon">${MOMENT_ICONS[m.kind] || MOMENT_ICONS.event}</span>
+                         <span>${escapeHtml(m.label)}</span>
+                       </li>
+                     `
+                   )
+                   .join('')}
                </ul>`
             : ''
         }
@@ -44,43 +120,27 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
       ${renderSignalEditor(day, store, state.isGeneratingPrompts)}
 
       <section class="jm-stack jm-stack--loose drift-prompts" aria-label="Tap check-in">
-        ${(day.prompts || [])
-          .map((prompt) => {
-            const selected = Array.isArray(day.answers?.[prompt.id]) ? day.answers[prompt.id] : [];
-            const allOptions = [...new Set([...(prompt.options || []), ...selected])];
-            return `
-              <fieldset class="jm-fieldset" data-review-id="prompt-${escapeHtml(prompt.id)}" data-review-label="Tap prompt: ${escapeHtml(prompt.id)}">
-                <legend class="jm-label jm-label--large">${escapeHtml(prompt.question)}</legend>
-                <div class="jm-chip-group" role="group" aria-label="${escapeHtml(prompt.question)}">
-                  ${allOptions
-                    .map((option) => {
-                      const pressed = selected.includes(option);
-                      return `
-                        <button
-                          type="button"
-                          class="jm-chip"
-                          data-prompt-id="${escapeHtml(prompt.id)}"
-                          data-prompt-mode="${escapeHtml(prompt.mode || 'single')}"
-                          data-option="${escapeHtml(option)}"
-                          aria-pressed="${pressed ? 'true' : 'false'}"
-                        >${escapeHtml(option)}</button>
-                      `;
-                    })
-                    .join('')}
-                  <button
-                    type="button"
-                    class="jm-chip"
-                    data-custom-trigger="${escapeHtml(prompt.id)}"
-                    data-custom-mode="${escapeHtml(prompt.mode || 'single')}"
-                  >+ Custom</button>
-                </div>
-              </fieldset>
-            `;
-          })
-          .join('')}
+        <div class="drift-ritual-bar">
+          <div class="drift-ritual-progress">
+            <span class="jm-secondary-text jm-num">${answeredCount} of ${totalPrompts} answered</span>
+            <span class="drift-ritual-track" aria-hidden="true">
+              <span class="drift-ritual-fill" style="width: ${progressPct}%"></span>
+            </span>
+          </div>
+          <button
+            type="button"
+            class="jm-chip"
+            data-toggle-focus
+            aria-pressed="${state.focusMode ? 'true' : 'false'}"
+          >${state.focusMode ? 'Show all' : 'Focus mode'}</button>
+        </div>
 
-        <fieldset class="jm-fieldset" data-review-id="evening-tags" data-review-label="Evening tags">
-          <legend class="jm-label jm-label--large">Evening tags</legend>
+        <div class="drift-prompts__list">
+          ${visiblePromptsHtml}
+        </div>
+
+        <fieldset class="jm-fieldset drift-prompt" data-review-id="evening-tags" data-review-label="Evening tags">
+          <legend class="drift-prompt__question">Evening tags</legend>
           <div class="jm-chip-group" role="group" aria-label="Evening tags">
             ${EVENING_TAG_OPTIONS.map((tag) => {
               const pressed = (day.eveningTags || []).includes(tag);
@@ -97,7 +157,7 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
         </fieldset>
 
         <div class="jm-field" data-review-id="ruled-note" data-review-label="Ruled-line note">
-          <label class="jm-label jm-label--large" for="drift-note">One line for yourself</label>
+          <label class="drift-prompt__question" for="drift-note">One line for yourself</label>
           <textarea
             class="jm-textarea drift-ruled-note"
             id="drift-note"
@@ -154,6 +214,18 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
   `;
 
   bindSignalEditor(container, day, store);
+
+  container.querySelector('[data-toggle-focus]')?.addEventListener('click', () => {
+    store.toggleFocusMode();
+  });
+
+  container.querySelector('[data-focus-prev]')?.addEventListener('click', () => {
+    store.setFocusIndex(focusIndex - 1);
+  });
+
+  container.querySelector('[data-focus-next]')?.addEventListener('click', () => {
+    store.setFocusIndex(focusIndex + 1);
+  });
 
   container.querySelectorAll('[data-prompt-id]').forEach((btn) => {
     btn.addEventListener('click', () => {

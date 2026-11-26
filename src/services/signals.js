@@ -111,6 +111,39 @@ export function listSignalBullets(signals) {
   return bullets;
 }
 
+export function listSignalMoments(signals) {
+  const s = normaliseSignals(signals);
+  const moments = [];
+
+  if (s.health.sleepHours > 0) {
+    moments.push({ kind: 'sleep', label: `${s.health.sleepHours}h sleep` });
+  }
+
+  if (s.google.meetingsCount > 0) {
+    const meetingLabel = s.google.meetingsCount === 1 ? '1 meeting' : `${s.google.meetingsCount} meetings`;
+    moments.push({ kind: 'calendar', label: `${meetingLabel} (${s.google.meetingHours}h)` });
+  } else {
+    moments.push({ kind: 'calendar', label: 'No meetings' });
+  }
+
+  const booking = s.google.bookings[0] || s.google.events[0];
+  if (booking) {
+    moments.push({ kind: 'event', label: booking });
+  }
+
+  if (s.health.workout) {
+    moments.push({ kind: 'activity', label: s.health.workout });
+  } else if (s.health.steps > 0) {
+    moments.push({ kind: 'activity', label: `${s.health.steps.toLocaleString('en-GB')} steps` });
+  }
+
+  if (s.spotify.listeningMinutes > 0) {
+    moments.push({ kind: 'music', label: `${s.spotify.listeningMinutes} min ${s.spotify.topVibe}` });
+  }
+
+  return moments;
+}
+
 function toStringList(value) {
   if (Array.isArray(value)) {
     return value.map((item) => String(item).trim()).filter(Boolean);

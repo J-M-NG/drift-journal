@@ -17,6 +17,8 @@ export function createStore() {
     calendarMonth: '2026-11',
     days: initialDays,
     questionPrefs: normaliseQuestionPrefs(persisted?.questionPrefs || DEFAULT_QUESTION_PREFS),
+    focusMode: false,
+    focusIndex: 0,
     statusBanner: null,
     isGeneratingPrompts: false,
     storageMode: 'demo',
@@ -172,6 +174,17 @@ export function createStore() {
     },
     setGeneratingPrompts(flag) {
       state.isGeneratingPrompts = flag;
+      notify();
+    },
+    toggleFocusMode() {
+      state.focusMode = !state.focusMode;
+      state.focusIndex = 0;
+      notify();
+    },
+    setFocusIndex(index) {
+      const currentDay = ensureDay(state.activeDate);
+      const max = Math.max(0, (currentDay.prompts?.length || 1) - 1);
+      state.focusIndex = Math.min(max, Math.max(0, index));
       notify();
     },
     setQuestionPrefs(nextPrefs) {
