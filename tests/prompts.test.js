@@ -17,6 +17,17 @@ describe('prompt generation and fallback', () => {
     expect(result.prompts[2].options[0]).toBe('Pottery class at 19:00');
   });
 
+  it('respects custom questionCount and questionTypes preferences', () => {
+    const result = buildOfflinePrompts(
+      { date: '2026-11-26' },
+      { questionCount: 5, questionTypes: ['gratitude', 'tomorrow'] }
+    );
+
+    expect(result.prompts).toHaveLength(5);
+    expect(result.prompts[0].id).toBe('gratitude');
+    expect(result.prompts[1].id).toBe('tomorrow');
+  });
+
   it('returns offline fallback from /api/prompts when GEMINI_API_KEY is unset', async () => {
     const prevKey = process.env.GEMINI_API_KEY;
     delete process.env.GEMINI_API_KEY;

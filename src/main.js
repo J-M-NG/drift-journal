@@ -5,14 +5,15 @@ import { renderTodayView } from './views/today.js';
 import { renderPastDaysView } from './views/past-days.js';
 import { renderLookingBackView } from './views/looking-back.js';
 import { initDesignReview } from './components/design-review.js';
+import { QUESTION_TYPE_CATALOG } from './services/prompts.js';
 import { signInWithMagicLink, signOutSupabase } from './services/supabase.js';
 import { escapeHtml, formatDayHeading } from './utils/dates.js';
 
 const store = createStore();
 const appRoot = document.getElementById('app-root');
 const calendarBody = document.getElementById('calendar-dialog-body');
-const syncBody = document.getElementById('sync-dialog-body');
-const syncNavBtn = document.getElementById('sync-nav-btn');
+const settingsBody = document.getElementById('settings-dialog-body');
+const settingsNavBtn = document.getElementById('settings-nav-btn');
 const footerModeNote = document.getElementById('footer-mode-note');
 const photoLightbox = document.getElementById('photo-lightbox');
 const photoLightboxTitle = document.getElementById('photo-lightbox-title');
@@ -31,62 +32,110 @@ function openPhotoLightbox(day) {
   photoLightbox.showModal();
 }
 
-function renderSyncDialog(state) {
-  if (!syncBody) return;
+function renderSettingsDialog(state) {
+  if (!settingsBody) return;
+  const prefs = state.questionPrefs;
 
-  if (!state.supabaseConfigured) {
-    syncBody.innerHTML = `
+  const syncSection = !state.supabaseConfigured
+    ? `
       <p>
         Supabase sync is ready to connect. Add <code>VITE_SUPABASE_URL</code> and
-        <code>VITE_SUPABASE_ANON_KEY</code> to your environment and run the SQL migration in
+        <code>VITE_SUPABASE_ANON_KEY</code> to your environment and run
         <code>supabase/migrations/001_init.sql</code>.
       </p>
       <p class="jm-secondary-text">
         Until then, Drift runs in local Demo Mode using your browser storage.
       </p>
-    `;
-    return;
-  }
+    `
+    : state.user
+      ? `
+        <div class="jm-cluster">
+          <span class="jm-tag jm-tag--success">Connected</span>
+          <span>${escapeHtml(state.user.email || 'Signed in')}</span>
+        </div>
+        <p class="jm-secondary-text">
+          Your entries and private daily photos sync to your Supabase project.
+        </p>
+        <div>
+          <button type="button" class="jm-button jm-button--secondary" data-supabase-signout>Sign out</button>
+        </div>
+      `
+      : `
+        <p class="jm-secondary-text">
+          Sign in with a magic link to save your journal entries and private photos in Supabase.
+        </p>
+        <form class="jm-stack" data-supabase-signin-form>
+          <div class="jm-field">
+            <label class="jm-label" for="sync-email">Email address</label>
+            <input class="jm-input" id="sync-email" name="email" type="email" required placeholder="you@example.com">
+          </div>
+          <div class="jm-cluster">
+            <button type="submit" class="jm-button">Send magic link</button>
+          </div>
+          <p class="jm-secondary-text" data-sync-feedback></p>
+        </form>
+      `;
 
-  if (state.user) {
-    syncBody.innerHTML = `
-      <div class="jm-cluster">
-        <span class="jm-tag jm-tag--success">Connected</span>
-        <span>${escapeHtml(state.user.email || 'Signed in')}</span>
-      </div>
-      <p class="jm-secondary-text">
-        Your entries and private daily photos sync to your Supabase project.
-      </p>
-      <div>
-        <button type="button" class="jm-button jm-button--secondary" data-supabase-signout>Sign out</button>
-      </div>
-    `;
+  settingsBody.innerHTML = `
+    <section class="jm-stack">
+      <h3>Journal questions</h3>
+      <form class="jm-stack" data-question-prefs-form>
+        <div class="jm-field">
+          <label class="jm-label" for="pref-question-count">Number of daily questions</label>
+          <select class="jm-select jm-input--width-10" id="pref-question-count" name="questionCount">
+            ${[1, 2, 3, 4, 5]
+              .map(
+                (n) =>
+                  `<option value="${n}" ${prefs.questionCount === n ? 'selected' : ''}>${n} ${n === 1 ? 'question' : 'questions'}</option>`
+              )
+              .join('')}
+          </select>
+        </div>
 
-    syncBody.querySelector('[data-supabase-signout]')?.addEventListener('click', async () => {
-      await signOutSupabase();
-      document.getElementById('sync-dialog')?.close();
-    });
-    return;
-  }
+        <fieldset class="jm-fieldset">
+          <legend class="jm-label">Question types to include</legend>
+          <div class="jm-choices">
+            ${QUESTION_TYPE_CATALOG.map((item) => {
+              const checked = prefs.questionTypes.includes(item.id);
+              return `
+                <div class="jm-choice">
+                  <input class="jm-choice__input" type="checkbox" id="qtype-${item.id}" name="questionTypes" value="${item.id}" ${checked ? 'checked' : ''}>
+                  <label class="jm-choice__label" for="qtype-${item.id}">${escapeHtml(item.label)}</label>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </fieldset>
 
-  syncBody.innerHTML = `
-    <p class="jm-secondary-text">
-      Sign in with a magic link to save your journal entries and private photos in Supabase.
-    </p>
-    <form class="jm-stack" data-supabase-signin-form>
-      <div class="jm-field">
-        <label class="jm-label" for="sync-email">Email address</label>
-        <input class="jm-input" id="sync-email" name="email" type="email" required placeholder="you@example.com">
-      </div>
-      <div class="jm-cluster">
-        <button type="submit" class="jm-button">Send magic link</button>
-      </div>
-      <p class="jm-secondary-text" data-sync-feedback></p>
-    </form>
+        <div class="jm-cluster">
+          <button type="submit" class="jm-button">Apply question settings</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="jm-stack">
+      <h3>Cloud sync (Supabase)</h3>
+      ${syncSection}
+    </section>
   `;
 
-  const form = syncBody.querySelector('[data-supabase-signin-form]');
-  const feedback = syncBody.querySelector('[data-sync-feedback]');
+  const prefsForm = settingsBody.querySelector('[data-question-prefs-form]');
+  prefsForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const fd = new FormData(prefsForm);
+    const questionCount = Number(fd.get('questionCount')) || 3;
+    const questionTypes = fd.getAll('questionTypes').map(String);
+    store.setQuestionPrefs({ questionCount, questionTypes });
+    document.getElementById('settings-dialog')?.close();
+  });
+
+  settingsBody.querySelector('[data-supabase-signout]')?.addEventListener('click', async () => {
+    await signOutSupabase();
+    document.getElementById('settings-dialog')?.close();
+  });
+
+  const form = settingsBody.querySelector('[data-supabase-signin-form]');
+  const feedback = settingsBody.querySelector('[data-sync-feedback]');
   form?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const email = String(new FormData(form).get('email') || '').trim();
@@ -121,8 +170,8 @@ function render() {
   const state = store.getState();
   updateNav(state.view);
 
-  if (syncNavBtn) {
-    syncNavBtn.textContent = state.storageMode === 'supabase' ? 'Synced' : 'Sync';
+  if (settingsNavBtn) {
+    settingsNavBtn.textContent = state.storageMode === 'supabase' ? 'Settings (Synced)' : 'Settings';
   }
   if (footerModeNote) {
     footerModeNote.textContent =
@@ -131,7 +180,7 @@ function render() {
         : 'Drift Demo Mode: entries stay in your browser unless you sign in to sync.';
   }
 
-  renderSyncDialog(state);
+  renderSettingsDialog(state);
 
   if (calendarBody) {
     renderCalendarDrawer(calendarBody, store);

@@ -1,11 +1,37 @@
 import { normaliseSignals } from './signals.js';
 
+export const QUESTION_TYPE_CATALOG = [
+  { id: 'energy', label: 'Energy & mood' },
+  { id: 'pace', label: 'Pace & focus' },
+  { id: 'highlights', label: 'Highlights & wins' },
+  { id: 'gratitude', label: 'Small gratitude' },
+  { id: 'tomorrow', label: 'Tomorrow intention' }
+];
+
+export const DEFAULT_QUESTION_PREFS = {
+  questionCount: 3,
+  questionTypes: ['energy', 'pace', 'highlights']
+};
+
+export function normaliseQuestionPrefs(raw) {
+  const count = Math.min(5, Math.max(1, Number(raw?.questionCount) || DEFAULT_QUESTION_PREFS.questionCount));
+  const validIds = new Set(QUESTION_TYPE_CATALOG.map((t) => t.id));
+  const types = Array.isArray(raw?.questionTypes)
+    ? raw.questionTypes.filter((id) => validIds.has(id))
+    : [];
+  return {
+    questionCount: count,
+    questionTypes: types.length > 0 ? types : [...DEFAULT_QUESTION_PREFS.questionTypes]
+  };
+}
+
 /**
  * Deterministic offline prompt generator so Demo Mode always works
  * with zero API key and zero login.
  */
-export function buildOfflinePrompts(rawSignals) {
+export function buildOfflinePrompts(rawSignals, rawPrefs = DEFAULT_QUESTION_PREFS) {
   const s = normaliseSignals(rawSignals);
+  const prefs = normaliseQuestionPrefs(rawPrefs);
   const summaryParts = [];
 
   if (s.health.sleepHours < 6.5) {
@@ -55,20 +81,20 @@ export function buildOfflinePrompts(rawSignals) {
     s.health.workout ||
     (s.spotify.artists[0] ? `Listening to ${s.spotify.artists[0]}` : 'A quiet pocket of time');
 
-  const prompts = [
-    {
+  const pool = {
+    energy: {
       id: 'energy',
       question: energyQuestion,
       mode: 'single',
       options: ['Light', 'Steady', 'Tired', 'Drained']
     },
-    {
+    pace: {
       id: 'pace',
       question: 'Which word fits the pace of today?',
       mode: 'single',
       options: paceOptions
     },
-    {
+    highlights: {
       id: 'highlights',
       question: `Anything worth keeping from today (around ${anchorLabel})?`,
       mode: 'multi',
@@ -78,8 +104,26 @@ export function buildOfflinePrompts(rawSignals) {
         s.spotify.listeningMinutes > 0 ? `${capFirst(s.spotify.topVibe)} soundtrack helped` : 'Quiet background',
         'Finished on time'
       ]
+    },
+    gratitude: {
+      id: 'gratitude',
+      question: 'One small thing that helped today?',
+      mode: 'multi',
+      options: ['A good conversation', 'Quiet moment', 'Good food or coffee', 'Time outdoors']
+    },
+    tomorrow: {
+      id: 'tomorrow',
+      question: 'What would make tomorrow feel easy?',
+      mode: 'single',
+      options: ['Keep it light', 'Deep focus early', 'Get outside', 'Early night']
     }
+  };
+
+  const orderedIds = [
+    ...prefs.questionTypes,
+    ...QUESTION_TYPE_CATALOG.map((t) => t.id).filter((id) => !prefs.questionTypes.includes(id))
   ];
+  const prompts = orderedIds.slice(0, prefs.questionCount).map((id) => pool[id]);
 
   return {
     source: 'offline',
@@ -92,32 +136,33 @@ export function buildOfflinePrompts(rawSignals) {
  * Calls POST /api/prompts and falls back cleanly to deterministic prompts
  * when offline, static-hosted, or when no GEMINI_API_KEY is configured.
  */
-export async function generatePromptsForSignals(signals) {
+export async function generatePromptsForSignals(signals, preferences = DEFAULT_QUESTION_PREFS) {
   const normalised = normaliseSignals(signals);
+  const prefs = normaliseQuestionPrefs(preferences);
   try {
     const response = await fetch('/api/prompts', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ signals: normalised })
+      body: JSON.stringify({ signals: normalised, preferences: prefs })
     });
 
     if (!response.ok) {
-      return buildOfflinePrompts(normalised);
+      return buildOfflinePrompts(normalised, prefs);
     }
 
     const data = await response.json();
     if (!data || !data.daySnapshot || !Array.isArray(data.prompts) || data.prompts.length === 0) {
-      return buildOfflinePrompts(normalised);
+      return buildOfflinePrompts(normalised, prefs);
     }
 
     return {
       source: data.source || 'offline',
       model: data.model || null,
       daySnapshot: String(data.daySnapshot),
-      prompts: data.prompts.slice(0, 3)
+      prompts: data.prompts.slice(0, prefs.questionCount)
     };
   } catch {
-    return buildOfflinePrompts(normalised);
+    return buildOfflinePrompts(normalised, prefs);
   }
 }
 

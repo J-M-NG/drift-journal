@@ -30,9 +30,9 @@
                 <button
                   type="button"
                   class="jm-button jm-button--secondary"
-                  data-jm-dialog-open="sync-dialog"
-                  id="sync-nav-btn"
-                >Sync</button>
+                  data-jm-dialog-open="settings-dialog"
+                  id="settings-nav-btn"
+                >Settings</button>
               </li>
               <li>
                 <button
@@ -70,14 +70,14 @@
       <div class="jm-dialog__body" id="calendar-dialog-body"></div>
     </dialog>
 
-    <dialog class="jm-dialog" id="sync-dialog" aria-labelledby="sync-dialog-title">
+    <dialog class="jm-dialog" id="settings-dialog" aria-labelledby="settings-dialog-title">
       <div class="jm-dialog__header">
-        <h2 class="jm-dialog__title" id="sync-dialog-title">Cloud sync</h2>
+        <h2 class="jm-dialog__title" id="settings-dialog-title">Settings</h2>
         <form method="dialog">
           <button class="jm-dialog__close" type="submit">Close</button>
         </form>
       </div>
-      <div class="jm-dialog__body jm-stack" id="sync-dialog-body"></div>
+      <div class="jm-dialog__body jm-stack jm-stack--loose" id="settings-dialog-body"></div>
     </dialog>
 
     <dialog class="jm-dialog" id="photo-lightbox" aria-labelledby="photo-lightbox-title">

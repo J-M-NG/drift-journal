@@ -24,7 +24,8 @@ export const DemoStorageAdapter = {
         DEMO_STORAGE_KEY,
         JSON.stringify({
           activeDate: payload.activeDate,
-          days: payload.days
+          days: payload.days,
+          questionPrefs: payload.questionPrefs
         })
       );
     } catch {

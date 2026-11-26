@@ -93,7 +93,7 @@ export function bindSignalEditor(container, day, store) {
     );
 
     store.setGeneratingPrompts(true);
-    const generated = await generatePromptsForSignals(updatedSignals);
+    const generated = await generatePromptsForSignals(updatedSignals, store.getState().questionPrefs);
     store.setGeneratingPrompts(false);
 
     store.updateDay(day.date, (current) => ({

@@ -1,5 +1,6 @@
 import { createInitialSampleDays, TODAY_DATE } from '../data/sample-days.js';
 import { normaliseSignals } from '../services/signals.js';
+import { buildOfflinePrompts, DEFAULT_QUESTION_PREFS, normaliseQuestionPrefs } from '../services/prompts.js';
 import { generateRandomPingTime } from '../services/photo-ping.js';
 import { getSupabaseClient, isSupabaseConfigured } from '../services/supabase.js';
 import { createSupabaseStorageAdapter, DemoStorageAdapter } from './storage-adapter.js';
@@ -15,6 +16,7 @@ export function createStore() {
     activeDate: persisted?.activeDate || TODAY_DATE,
     calendarMonth: '2026-11',
     days: initialDays,
+    questionPrefs: normaliseQuestionPrefs(persisted?.questionPrefs || DEFAULT_QUESTION_PREFS),
     statusBanner: null,
     isGeneratingPrompts: false,
     storageMode: 'demo',
@@ -26,7 +28,11 @@ export function createStore() {
 
   function notify() {
     if (typeof window !== 'undefined' && state.storageMode === 'demo') {
-      DemoStorageAdapter.save({ activeDate: state.activeDate, days: state.days });
+      DemoStorageAdapter.save({
+        activeDate: state.activeDate,
+        days: state.days,
+        questionPrefs: state.questionPrefs
+      });
     }
     for (const listener of listeners) {
       listener(state);
@@ -166,6 +172,22 @@ export function createStore() {
     },
     setGeneratingPrompts(flag) {
       state.isGeneratingPrompts = flag;
+      notify();
+    },
+    setQuestionPrefs(nextPrefs) {
+      state.questionPrefs = normaliseQuestionPrefs(nextPrefs);
+      const currentDay = ensureDay(state.activeDate);
+      const regenerated = buildOfflinePrompts(currentDay.signals, state.questionPrefs);
+      state.days = state.days.map((d) =>
+        d.date === state.activeDate
+          ? { ...d, daySnapshot: regenerated.daySnapshot, prompts: regenerated.prompts, promptSource: regenerated.source }
+          : d
+      );
+      state.statusBanner = {
+        variant: 'info',
+        title: 'Question preferences updated',
+        body: `Showing ${state.questionPrefs.questionCount} ${state.questionPrefs.questionCount === 1 ? 'question' : 'questions'} for ${state.activeDate}.`
+      };
       notify();
     },
     getDay,
