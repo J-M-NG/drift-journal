@@ -19,6 +19,7 @@ export function createStore() {
     questionPrefs: normaliseQuestionPrefs(persisted?.questionPrefs || DEFAULT_QUESTION_PREFS),
     focusMode: true,
     focusIndex: 0,
+    pageMode: 'edit',
     statusBanner: null,
     isGeneratingPrompts: false,
     storageMode: 'demo',
@@ -158,10 +159,16 @@ export function createStore() {
       notify();
     },
     setActiveDate(date) {
-      ensureDay(date);
+      const target = ensureDay(date);
       state.activeDate = date;
       state.calendarMonth = date.slice(0, 7);
+      state.focusIndex = 0;
+      state.pageMode = target.savedAt && date !== TODAY_DATE ? 'read' : 'edit';
       state.statusBanner = null;
+      notify();
+    },
+    setPageMode(mode) {
+      state.pageMode = mode === 'read' ? 'read' : 'edit';
       notify();
     },
     setCalendarMonth(monthStr) {

@@ -2,7 +2,8 @@ import { DEMO_SNAP_IMAGES, EVENING_TAG_OPTIONS, TODAY_DATE } from '../data/sampl
 import { bindSignalEditor, renderSignalEditor } from '../components/signal-editor.js';
 import { formatCurrentTime24h, generateRandomPingTime, readAndResizeImage } from '../services/photo-ping.js';
 import { listSignalMoments } from '../services/signals.js';
-import { escapeHtml, formatDayHeading } from '../utils/dates.js';
+import { downloadMarkdown, entryToMarkdown } from '../services/export.js';
+import { escapeHtml, formatDayHeading, shiftDay } from '../utils/dates.js';
 
 const MOMENT_ICONS = {
   sleep: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`,
@@ -11,6 +12,18 @@ const MOMENT_ICONS = {
   activity: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>`,
   music: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>`
 };
+
+function formatSavedStamp(day, isToday) {
+  if (!day.savedAt) return isToday ? 'Today' : 'Draft';
+  try {
+    const dt = new Date(day.savedAt);
+    const hh = String(dt.getHours()).padStart(2, '0');
+    const mm = String(dt.getMinutes()).padStart(2, '0');
+    return `Saved ${hh}:${mm}`;
+  } catch {
+    return 'Saved';
+  }
+}
 
 function renderPromptFieldset(prompt, day, stepLabel = '') {
   const selected = Array.isArray(day.answers?.[prompt.id]) ? day.answers[prompt.id] : [];
@@ -47,12 +60,75 @@ function renderPromptFieldset(prompt, day, stepLabel = '') {
   `;
 }
 
+function renderFinishedPage(day, moments, isToday) {
+  const answeredPairs = (day.prompts || [])
+    .map((p) => {
+      const ans = Array.isArray(day.answers?.[p.id]) ? day.answers[p.id] : [];
+      return ans.length > 0 ? { question: p.question, answer: ans.join(', ') } : null;
+    })
+    .filter(Boolean);
+
+  return `
+    <section class="jm-stack jm-stack--loose drift-finished" aria-label="Finished diary page">
+      ${
+        answeredPairs.length > 0
+          ? `<dl class="jm-summary-list jm-summary-list--no-actions">
+               ${answeredPairs
+                 .map(
+                   (pair) => `
+                     <div class="jm-summary-list__row">
+                       <dt>${escapeHtml(pair.question)}</dt>
+                       <dd><strong>${escapeHtml(pair.answer)}</strong></dd>
+                     </div>
+                   `
+                 )
+                 .join('')}
+             </dl>`
+          : '<p class="jm-secondary-text">No check-in taps recorded for this page yet.</p>'
+      }
+
+      ${
+        day.note && day.note.trim()
+          ? `<blockquote class="drift-quote drift-finished__note">${escapeHtml(day.note.trim())}</blockquote>`
+          : ''
+      }
+
+      ${
+        (day.eveningTags || []).length > 0
+          ? `<div class="jm-cluster">
+               ${day.eveningTags.map((t) => `<span class="jm-tag">${escapeHtml(t)}</span>`).join('')}
+             </div>`
+          : ''
+      }
+
+      ${
+        day.photo
+          ? `<figure class="drift-photo-print" style="margin: 0;">
+               <button type="button" class="drift-photo-thumb-btn" data-open-lightbox aria-label="Open full-size photo">
+                 <img class="drift-photo-thumb" src="${day.photo.dataUrl}" alt="${escapeHtml(day.photo.caption || 'Daily photo moment')}">
+               </button>
+               <figcaption class="drift-photo-caption">${escapeHtml(day.date)} · ${escapeHtml(day.photo.capturedAt)}</figcaption>
+             </figure>`
+          : ''
+      }
+
+      <div class="jm-cluster drift-actions">
+        <button type="button" class="jm-button" data-enter-edit>Edit page</button>
+        <button type="button" class="jm-button jm-button--secondary" data-export-day>Export .md</button>
+        ${
+          !isToday
+            ? '<button type="button" class="jm-button jm-button--secondary" data-jump-today>Back to today</button>'
+            : ''
+        }
+      </div>
+    </section>
+  `;
+}
+
 export function renderTodayView(container, store, { openPhotoLightbox }) {
   const state = store.getState();
   const day = store.ensureDay(state.activeDate);
   const isToday = day.date === TODAY_DATE;
-  const statusWord = day.savedAt ? 'Saved' : 'Draft';
-  const statusClass = day.savedAt ? 'jm-tag--success' : 'jm-tag--info';
   const moments = listSignalMoments(day.signals);
 
   const prompts = day.prompts || [];
@@ -61,8 +137,9 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
   const progressPct = totalPrompts > 0 ? Math.round((answeredCount / totalPrompts) * 100) : 0;
 
   const focusIndex = Math.min(Math.max(0, state.focusIndex || 0), Math.max(0, totalPrompts - 1));
-  const visiblePromptsHtml = state.focusMode && totalPrompts > 0
-    ? `
+  const visiblePromptsHtml =
+    state.focusMode && totalPrompts > 0
+      ? `
         ${renderPromptFieldset(prompts[focusIndex], day, `Question ${focusIndex + 1} of ${totalPrompts}`)}
         <div class="drift-focus-nav">
           <button
@@ -79,12 +156,13 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
           >Next question</button>
         </div>
       `
-    : prompts.map((p) => renderPromptFieldset(p, day)).join('');
+      : prompts.map((p) => renderPromptFieldset(p, day)).join('');
 
   const [yearNum, monthNum, dayNum] = day.date.split('-').map(Number);
   const dt = new Date(Date.UTC(yearNum, monthNum - 1, dayNum));
   const weekdayName = dt.toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' });
   const monthYearLabel = dt.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const tagCount = (day.eveningTags || []).length;
 
   container.innerHTML = `
     <div class="jm-stack jm-stack--loose drift-notebook">
@@ -105,7 +183,13 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
             <p class="drift-masthead__month">${escapeHtml(monthYearLabel)}</p>
           </div>
         </div>
-        <span class="drift-stamp">${day.savedAt ? 'Kept' : isToday ? 'Today' : 'Draft'}</span>
+        <div class="drift-masthead__controls">
+          <span class="drift-stamp">${escapeHtml(formatSavedStamp(day, isToday))}</span>
+          <div class="drift-day-flip">
+            <button type="button" class="jm-button jm-button--secondary drift-icon-btn" data-day-prev aria-label="Previous day" title="Previous day">&larr;</button>
+            <button type="button" class="jm-button jm-button--secondary drift-icon-btn" data-day-next aria-label="Next day" title="Next day">&rarr;</button>
+          </div>
+        </div>
       </header>
 
       ${
@@ -125,101 +209,138 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
           : ''
       }
 
-      <section class="jm-stack jm-stack--loose drift-prompts" aria-label="Tap check-in">
-        <div class="drift-ritual-bar">
-          <div class="drift-ritual-progress">
-            <span class="jm-secondary-text jm-num">${answeredCount} / ${totalPrompts}</span>
-            <span class="drift-ritual-track" aria-hidden="true">
-              <span class="drift-ritual-fill" style="width: ${progressPct}%"></span>
-            </span>
-          </div>
-          <button
-            type="button"
-            class="jm-chip"
-            data-toggle-focus
-            aria-pressed="${state.focusMode ? 'true' : 'false'}"
-          >${state.focusMode ? 'Show all' : 'Focus mode'}</button>
-        </div>
-
-        <div class="drift-prompts__list">
-          ${visiblePromptsHtml}
-        </div>
-
-        <fieldset class="jm-fieldset drift-prompt" data-review-id="evening-tags" data-review-label="Evening tags">
-          <legend class="drift-prompt__question">Evening tags</legend>
-          <div class="jm-chip-group" role="group" aria-label="Evening tags">
-            ${EVENING_TAG_OPTIONS.map((tag) => {
-              const pressed = (day.eveningTags || []).includes(tag);
-              return `
+      ${
+        state.pageMode === 'read'
+          ? renderFinishedPage(day, moments, isToday)
+          : `
+            <section class="jm-stack jm-stack--loose drift-prompts" aria-label="Tap check-in">
+              <div class="drift-ritual-bar">
+                <div class="drift-ritual-progress">
+                  <span class="jm-secondary-text jm-num">${answeredCount} / ${totalPrompts}</span>
+                  <span class="drift-ritual-track" aria-hidden="true">
+                    <span class="drift-ritual-fill" style="width: ${progressPct}%"></span>
+                  </span>
+                </div>
                 <button
                   type="button"
                   class="jm-chip"
-                  data-evening-tag="${escapeHtml(tag)}"
-                  aria-pressed="${pressed ? 'true' : 'false'}"
-                >${escapeHtml(tag)}</button>
-              `;
-            }).join('')}
-          </div>
-        </fieldset>
+                  data-toggle-focus
+                  aria-pressed="${state.focusMode ? 'true' : 'false'}"
+                >${state.focusMode ? 'Show all' : 'Focus mode'}</button>
+              </div>
 
-        <div class="jm-field" data-review-id="ruled-note" data-review-label="Margin note">
-          <label class="drift-prompt__question" for="drift-note">Margin note</label>
-          <textarea
-            class="jm-textarea drift-ruled-note"
-            id="drift-note"
-            rows="3"
-            placeholder="One line, or leave it quiet..."
-          >${escapeHtml(day.note || '')}</textarea>
-        </div>
-      </section>
+              <div class="drift-prompts__list">
+                ${visiblePromptsHtml}
+              </div>
 
-      <section class="drift-photo-frame jm-stack" aria-labelledby="photo-moment-heading" data-review-id="photo-moment" data-review-label="One frame from today">
-        <div class="jm-cluster">
-          <h2 id="photo-moment-heading">One frame from today</h2>
-          <span class="jm-secondary-text jm-num">${escapeHtml(day.pingTime || '15:42')}</span>
-        </div>
-        <p class="jm-secondary-text">Private. Stays with this page.</p>
-
-        ${
-          day.photo
-            ? `
-              <div class="jm-stack jm-stack--tight">
-                <figure class="drift-photo-print" style="margin: 0;">
-                  <button type="button" class="drift-photo-thumb-btn" data-open-lightbox aria-label="Open full-size photo">
-                    <img class="drift-photo-thumb" src="${day.photo.dataUrl}" alt="${escapeHtml(day.photo.caption || 'Daily photo moment')}">
-                  </button>
-                  <figcaption class="drift-photo-caption">${escapeHtml(day.date)} · ${escapeHtml(day.photo.capturedAt)}</figcaption>
-                </figure>
-                <div>
-                  <button type="button" class="jm-button jm-button--secondary" data-remove-photo>Remove</button>
+              <details class="jm-details" data-review-id="evening-tags" data-review-label="More tags">
+                <summary>More tags${tagCount > 0 ? ` (${tagCount} selected)` : ''}</summary>
+                <div class="jm-details__text">
+                  <div class="jm-chip-group" role="group" aria-label="Evening tags">
+                    ${EVENING_TAG_OPTIONS.map((tag) => {
+                      const pressed = (day.eveningTags || []).includes(tag);
+                      return `
+                        <button
+                          type="button"
+                          class="jm-chip"
+                          data-evening-tag="${escapeHtml(tag)}"
+                          aria-pressed="${pressed ? 'true' : 'false'}"
+                        >${escapeHtml(tag)}</button>
+                      `;
+                    }).join('')}
+                  </div>
                 </div>
+              </details>
+
+              <div class="jm-field" data-review-id="ruled-note" data-review-label="Margin note">
+                <label class="drift-prompt__question" for="drift-note">Margin note</label>
+                <textarea
+                  class="jm-textarea drift-ruled-note"
+                  id="drift-note"
+                  rows="3"
+                  placeholder="One line, or leave it quiet..."
+                >${escapeHtml(day.note || '')}</textarea>
               </div>
-            `
-            : `
+            </section>
+
+            <section class="drift-photo-frame jm-stack" aria-labelledby="photo-moment-heading" data-review-id="photo-moment" data-review-label="One frame from today">
               <div class="jm-cluster">
-                <label class="jm-button jm-button--secondary" for="drift-photo-input">
-                  Add photo
-                  <input id="drift-photo-input" type="file" accept="image/*" capture="environment" class="jm-visually-hidden">
-                </label>
-                <button type="button" class="jm-button jm-button--secondary" data-sample-photo>Sample snap</button>
-                <button type="button" class="jm-button jm-button--secondary" data-simulate-ping>New ping time</button>
+                <h2 id="photo-moment-heading">One frame from today</h2>
+                <span class="jm-secondary-text jm-num">${escapeHtml(day.pingTime || '15:42')}</span>
               </div>
-            `
-        }
-      </section>
+              <p class="jm-secondary-text">Private. Stays with this page.</p>
 
-      <div class="jm-cluster drift-actions" data-review-id="save-actions" data-review-label="Save & reset actions">
-        <button type="button" class="jm-button" data-save-day>Keep this page</button>
-        ${
-          state.storageMode === 'demo'
-            ? '<button type="button" class="jm-button jm-button--secondary" data-reset-demo>Reset demo</button>'
-            : ''
-        }
-      </div>
+              ${
+                day.photo
+                  ? `
+                    <div class="jm-stack jm-stack--tight">
+                      <figure class="drift-photo-print" style="margin: 0;">
+                        <button type="button" class="drift-photo-thumb-btn" data-open-lightbox aria-label="Open full-size photo">
+                          <img class="drift-photo-thumb" src="${day.photo.dataUrl}" alt="${escapeHtml(day.photo.caption || 'Daily photo moment')}">
+                        </button>
+                        <figcaption class="drift-photo-caption">${escapeHtml(day.date)} · ${escapeHtml(day.photo.capturedAt)}</figcaption>
+                      </figure>
+                      <div>
+                        <button type="button" class="jm-button jm-button--secondary" data-remove-photo>Remove</button>
+                      </div>
+                    </div>
+                  `
+                  : `
+                    <div class="jm-cluster">
+                      <label class="jm-button jm-button--secondary" for="drift-photo-input">
+                        Add photo
+                        <input id="drift-photo-input" type="file" accept="image/*" capture="environment" class="jm-visually-hidden">
+                      </label>
+                      <button type="button" class="jm-button jm-button--secondary" data-sample-photo>Sample snap</button>
+                      <button type="button" class="jm-button jm-button--secondary" data-simulate-ping>New ping time</button>
+                    </div>
+                  `
+              }
+            </section>
 
-      ${renderSignalEditor(day, store, state.isGeneratingPrompts)}
+            <div class="jm-cluster drift-actions" data-review-id="save-actions" data-review-label="Finish & reset actions">
+              <button type="button" class="jm-button" data-finish-page>Finish page</button>
+              <button type="button" class="jm-button jm-button--secondary" data-export-day>Export .md</button>
+              ${
+                state.storageMode === 'demo'
+                  ? '<button type="button" class="jm-button jm-button--secondary" data-reset-demo>Reset demo</button>'
+                  : ''
+              }
+            </div>
+
+            ${renderSignalEditor(day, store, state.isGeneratingPrompts)}
+          `
+      }
     </div>
   `;
+
+  // Day flipping
+  container.querySelector('[data-day-prev]')?.addEventListener('click', () => {
+    store.setActiveDate(shiftDay(day.date, -1));
+  });
+  container.querySelector('[data-day-next]')?.addEventListener('click', () => {
+    store.setActiveDate(shiftDay(day.date, 1));
+  });
+
+  // Finished page actions
+  container.querySelector('[data-enter-edit]')?.addEventListener('click', () => {
+    store.setPageMode('edit');
+  });
+  container.querySelector('[data-jump-today]')?.addEventListener('click', () => {
+    store.setActiveDate(TODAY_DATE);
+  });
+  container.querySelector('[data-export-day]')?.addEventListener('click', () => {
+    downloadMarkdown(`${day.date}-drift.md`, entryToMarkdown(day));
+  });
+
+  // Lightbox (works in both read & edit mode)
+  container.querySelector('[data-open-lightbox]')?.addEventListener('click', () => {
+    if (day.photo) {
+      openPhotoLightbox(day);
+    }
+  });
+
+  if (state.pageMode === 'read') return;
 
   bindSignalEditor(container, day, store);
 
@@ -241,24 +362,38 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
       const mode = btn.getAttribute('data-prompt-mode');
       const option = btn.getAttribute('data-option');
 
-      store.updateDay(day.date, (current) => {
-        const prev = Array.isArray(current.answers?.[promptId]) ? current.answers[promptId] : [];
-        let next;
-        if (mode === 'multi') {
-          next = prev.includes(option) ? prev.filter((item) => item !== option) : [...prev, option];
-        } else {
-          next = prev.includes(option) ? [] : [option];
-        }
-        const nextMood = promptId === 'energy' ? next[0] || '' : current.mood;
-        return {
-          ...current,
-          mood: nextMood,
-          answers: {
-            ...current.answers,
-            [promptId]: next
+      let shouldAutoAdvance = false;
+      store.updateDay(
+        day.date,
+        (current) => {
+          const prev = Array.isArray(current.answers?.[promptId]) ? current.answers[promptId] : [];
+          let next;
+          if (mode === 'multi') {
+            next = prev.includes(option) ? prev.filter((item) => item !== option) : [...prev, option];
+          } else {
+            const deselecting = prev.includes(option);
+            next = deselecting ? [] : [option];
+            shouldAutoAdvance = !deselecting && state.focusMode && focusIndex < totalPrompts - 1;
           }
-        };
-      });
+          const nextMood = promptId === 'energy' ? next[0] || '' : current.mood;
+          return {
+            ...current,
+            mood: nextMood,
+            savedAt: new Date().toISOString(),
+            answers: {
+              ...current.answers,
+              [promptId]: next
+            }
+          };
+        },
+        { syncRemote: true }
+      );
+
+      if (shouldAutoAdvance) {
+        setTimeout(() => {
+          store.setFocusIndex(focusIndex + 1);
+        }, 220);
+      }
     });
   });
 
@@ -284,25 +419,36 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
         event.preventDefault();
         const value = (input?.value || '').trim();
         if (!value) return;
-        store.updateDay(day.date, (current) => {
-          const prev = Array.isArray(current.answers?.[promptId]) ? current.answers[promptId] : [];
-          const next = mode === 'multi' ? (prev.includes(value) ? prev : [...prev, value]) : [value];
-          const nextPrompts = (current.prompts || []).map((p) =>
-            p.id === promptId && !(p.options || []).includes(value)
-              ? { ...p, options: [...(p.options || []), value] }
-              : p
-          );
-          const nextMood = promptId === 'energy' ? value : current.mood;
-          return {
-            ...current,
-            mood: nextMood,
-            prompts: nextPrompts,
-            answers: {
-              ...current.answers,
-              [promptId]: next
-            }
-          };
-        });
+        store.updateDay(
+          day.date,
+          (current) => {
+            const prev = Array.isArray(current.answers?.[promptId]) ? current.answers[promptId] : [];
+            const next = mode === 'multi' ? (prev.includes(value) ? prev : [...prev, value]) : [value];
+            const nextPrompts = (current.prompts || []).map((p) =>
+              p.id === promptId && !(p.options || []).includes(value)
+                ? { ...p, options: [...(p.options || []), value] }
+                : p
+            );
+            const nextMood = promptId === 'energy' ? value : current.mood;
+            return {
+              ...current,
+              mood: nextMood,
+              savedAt: new Date().toISOString(),
+              prompts: nextPrompts,
+              answers: {
+                ...current.answers,
+                [promptId]: next
+              }
+            };
+          },
+          { syncRemote: true }
+        );
+
+        if (mode !== 'multi' && state.focusMode && focusIndex < totalPrompts - 1) {
+          setTimeout(() => {
+            store.setFocusIndex(focusIndex + 1);
+          }, 220);
+        }
       });
     });
   });
@@ -310,20 +456,29 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
   container.querySelectorAll('[data-evening-tag]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const tag = btn.getAttribute('data-evening-tag');
-      store.updateDay(day.date, (current) => {
-        const existing = current.eveningTags || [];
-        const nextTags = existing.includes(tag) ? existing.filter((t) => t !== tag) : [...existing, tag];
-        return { ...current, eveningTags: nextTags };
-      });
+      store.updateDay(
+        day.date,
+        (current) => {
+          const existing = current.eveningTags || [];
+          const nextTags = existing.includes(tag) ? existing.filter((t) => t !== tag) : [...existing, tag];
+          return { ...current, eveningTags: nextTags, savedAt: new Date().toISOString() };
+        },
+        { syncRemote: true }
+      );
     });
   });
 
   const noteInput = container.querySelector('#drift-note');
-  noteInput?.addEventListener('input', () => {
-    store.updateDay(day.date, (current) => ({
-      ...current,
-      note: noteInput.value
-    }));
+  noteInput?.addEventListener('change', () => {
+    store.updateDay(
+      day.date,
+      (current) => ({
+        ...current,
+        note: noteInput.value,
+        savedAt: new Date().toISOString()
+      }),
+      { syncRemote: true }
+    );
   });
 
   const photoInput = container.querySelector('#drift-photo-input');
@@ -332,14 +487,19 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
     if (!file) return;
     try {
       const dataUrl = await readAndResizeImage(file);
-      store.updateDay(day.date, (current) => ({
-        ...current,
-        photo: {
-          dataUrl,
-          caption: `Private snap on ${formatDayHeading(day.date)}`,
-          capturedAt: formatCurrentTime24h()
-        }
-      }));
+      store.updateDay(
+        day.date,
+        (current) => ({
+          ...current,
+          savedAt: new Date().toISOString(),
+          photo: {
+            dataUrl,
+            caption: `Private snap on ${formatDayHeading(day.date)}`,
+            capturedAt: formatCurrentTime24h()
+          }
+        }),
+        { syncRemote: true }
+      );
     } catch (err) {
       store.setStatusBanner({
         variant: 'error',
@@ -350,14 +510,19 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
   });
 
   container.querySelector('[data-sample-photo]')?.addEventListener('click', () => {
-    store.updateDay(day.date, (current) => ({
-      ...current,
-      photo: {
-        dataUrl: DEMO_SNAP_IMAGES.rain,
-        caption: 'Sample snap: rain on the window',
-        capturedAt: current.pingTime || formatCurrentTime24h()
-      }
-    }));
+    store.updateDay(
+      day.date,
+      (current) => ({
+        ...current,
+        savedAt: new Date().toISOString(),
+        photo: {
+          dataUrl: DEMO_SNAP_IMAGES.rain,
+          caption: 'Sample snap: rain on the window',
+          capturedAt: current.pingTime || formatCurrentTime24h()
+        }
+      }),
+      { syncRemote: true }
+    );
   });
 
   container.querySelector('[data-simulate-ping]')?.addEventListener('click', () => {
@@ -366,43 +531,31 @@ export function renderTodayView(container, store, { openPhotoLightbox }) {
       ...current,
       pingTime: newPing
     }));
-    store.setStatusBanner({
-      variant: 'info',
-      title: `Photo ping set to ${newPing}`,
-      body: 'In Phase 2 this arrives as a quiet daily notification at a random time.'
-    });
   });
 
   container.querySelector('[data-remove-photo]')?.addEventListener('click', () => {
-    store.updateDay(day.date, (current) => ({
-      ...current,
-      photo: null
-    }));
-  });
-
-  container.querySelector('[data-open-lightbox]')?.addEventListener('click', () => {
-    if (day.photo) {
-      openPhotoLightbox(day);
-    }
-  });
-
-  container.querySelector('[data-save-day]')?.addEventListener('click', () => {
     store.updateDay(
       day.date,
       (current) => ({
         ...current,
+        photo: null,
         savedAt: new Date().toISOString()
       }),
       { syncRemote: true }
     );
-    store.setStatusBanner({
-      variant: 'success',
-      title: 'Check-in saved',
-      body:
-        state.storageMode === 'supabase'
-          ? `Saved ${formatDayHeading(day.date)} to your Supabase journal.`
-          : `Saved ${formatDayHeading(day.date)} in your browser.`
-    });
+  });
+
+  container.querySelector('[data-finish-page]')?.addEventListener('click', () => {
+    store.updateDay(
+      day.date,
+      (current) => ({
+        ...current,
+        note: noteInput ? noteInput.value : current.note,
+        savedAt: new Date().toISOString()
+      }),
+      { syncRemote: true }
+    );
+    store.setPageMode('read');
   });
 
   container.querySelector('[data-reset-demo]')?.addEventListener('click', () => {

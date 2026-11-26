@@ -49,6 +49,15 @@ export function shiftMonth(monthStr, delta) {
   return `${nextY}-${nextM}`;
 }
 
+export function shiftDay(isoDate, delta) {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + delta));
+  const nextY = dt.getUTCFullYear();
+  const nextM = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const nextD = String(dt.getUTCDate()).padStart(2, '0');
+  return `${nextY}-${nextM}-${nextD}`;
+}
+
 /**
  * Builds a Monday-to-Sunday 6-week (42-cell) calendar grid for YYYY-MM.
  */

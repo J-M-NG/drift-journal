@@ -6,6 +6,7 @@ import { renderPastDaysView } from './views/past-days.js';
 import { renderLookingBackView } from './views/looking-back.js';
 import { initDesignReview } from './components/design-review.js';
 import { QUESTION_TYPE_CATALOG } from './services/prompts.js';
+import { allEntriesToMarkdown, downloadMarkdown } from './services/export.js';
 import { signInWithMagicLink, signOutSupabase } from './services/supabase.js';
 import { escapeHtml, formatDayHeading } from './utils/dates.js';
 
@@ -122,10 +123,25 @@ function renderSettingsDialog(state) {
     </section>
 
     <section class="jm-stack">
+      <h3>Export journal</h3>
+      <p class="jm-secondary-text">
+        Download your logged days as plain Markdown with YAML frontmatter (ready for Obsidian).
+      </p>
+      <div>
+        <button type="button" class="jm-button jm-button--secondary" data-export-all>Export all entries (.md)</button>
+      </div>
+    </section>
+
+    <section class="jm-stack">
       <h3>Cloud sync (Supabase)</h3>
       ${syncSection}
     </section>
   `;
+
+  settingsBody.querySelector('[data-export-all]')?.addEventListener('click', () => {
+    const md = allEntriesToMarkdown(store.getState().days);
+    downloadMarkdown('drift-journal-export.md', md || '# Drift\n\nNo logged entries yet.\n');
+  });
 
   const prefsForm = settingsBody.querySelector('[data-question-prefs-form]');
   const slider = settingsBody.querySelector('#pref-question-count');

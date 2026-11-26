@@ -31,6 +31,11 @@ function loadActiveState() {
 }
 
 export function initDesignReview(store) {
+  const enabled = new URLSearchParams(window.location.search).get('review') === '1';
+  if (!enabled) {
+    return { refresh: () => {} };
+  }
+
   let active = loadActiveState();
   let comments = loadComments();
   let draftTarget = null;

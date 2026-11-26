@@ -386,9 +386,28 @@ body {
   border: var(--jm-border-width) solid var(--jm-colour-border-strong);
   font-size: var(--jm-font-size-xs);
   font-weight: var(--jm-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--jm-colour-text-secondary);
+}
+
+.drift-masthead__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--jm-space-2);
+}
+
+.drift-day-flip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--jm-space-1);
+}
+
+.drift-finished__note {
+  font-family: var(--jm-font-family-heading);
+  font-size: var(--jm-font-size-lg);
+  line-height: var(--jm-line-height-normal);
 }
 
 /* Ledger-style Moments colophon (no pill soup) */
