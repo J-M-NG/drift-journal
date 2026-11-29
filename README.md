@@ -62,6 +62,7 @@ All environment variables are optional (Demo Mode works out of the box):
 
 - Phase 1 (current): Demo Mode, Focus mode, configurable questions, Supabase sync, Markdown export, iPhone PWA.
 - Phase 2: Live Google Calendar/Gmail, Spotify, and Apple Health Shortcuts adapters, plus daily random-interval Web Push pings.
+- Future (if needed): Evaluate a Rust backend (for example an Axum server for scheduled background sync or a Tauri app for local-first Obsidian vault writes) if serverless API routes are outgrown.
 
 ## Licence
 
