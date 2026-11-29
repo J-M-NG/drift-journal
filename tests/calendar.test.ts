@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildMonthGrid, formatDayHeading, formatLongDate, shiftMonth } from '../src/utils/dates.js';
+import { buildMonthGrid, formatDayHeading, formatLongDate, shiftMonth } from '../src/utils/dates';
 
 describe('calendar and date helpers', () => {
   it('builds a Monday-to-Sunday 42-cell grid for November 2026', () => {

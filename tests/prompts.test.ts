@@ -1,6 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { buildOfflinePrompts } from '../src/services/prompts.js';
-import handler from '../api/prompts.js';
+import { buildOfflinePrompts } from '../src/services/prompts';
+import handler, { type PromptsRequestBody } from '../api/prompts';
+import type { ApiRequest, ApiResponse, GeneratedPrompts } from '../src/types';
+
+function isGeneratedPrompts(value: unknown): value is GeneratedPrompts {
+  return typeof value === 'object' && value !== null && 'source' in value && 'prompts' in value;
+}
+
+function isErrorPayload(value: unknown): value is { error: string } {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'error' in value &&
+    typeof value.error === 'string'
+  );
+}
 
 describe('prompt generation and fallback', () => {
   it('builds 3 structured tap prompts offline from daily signals', () => {
@@ -34,16 +48,16 @@ describe('prompt generation and fallback', () => {
     delete process.env.GEMINI_API_KEY;
 
     let statusCode = 0;
-    let body = null;
+    let body: unknown = null;
     const req = { method: 'POST', body: { signals: { date: '2026-11-26' } } };
-    const res = {
-      status(code) {
+    const res: ApiResponse = {
+      status(code: number): ApiResponse {
         statusCode = code;
-        return this;
+        return res;
       },
-      json(payload) {
+      json(payload: unknown): ApiResponse {
         body = payload;
-        return this;
+        return res;
       }
     };
 
@@ -54,27 +68,34 @@ describe('prompt generation and fallback', () => {
     }
 
     expect(statusCode).toBe(200);
-    expect(body.source).toBe('offline');
-    expect(body.prompts).toHaveLength(3);
+    expect(isGeneratedPrompts(body)).toBe(true);
+    if (isGeneratedPrompts(body)) {
+      expect(body.source).toBe('offline');
+      expect(body.prompts).toHaveLength(3);
+    }
   });
 
   it('rejects oversized payloads on /api/prompts with 413', async () => {
     let statusCode = 0;
-    let body = null;
-    const req = { method: 'POST', body: { padding: 'x'.repeat(20_000) } };
-    const res = {
-      status(code) {
+    let body: unknown = null;
+    const oversizedBody: PromptsRequestBody & { padding: string } = { padding: 'x'.repeat(20_000) };
+    const req: ApiRequest<PromptsRequestBody> = { method: 'POST', body: oversizedBody };
+    const res: ApiResponse = {
+      status(code: number): ApiResponse {
         statusCode = code;
-        return this;
+        return res;
       },
-      json(payload) {
+      json(payload: unknown): ApiResponse {
         body = payload;
-        return this;
+        return res;
       }
     };
 
     await handler(req, res);
     expect(statusCode).toBe(413);
-    expect(body.error).toContain('too large');
+    expect(isErrorPayload(body)).toBe(true);
+    if (isErrorPayload(body)) {
+      expect(body.error).toContain('too large');
+    }
   });
 });

@@ -1,8 +1,9 @@
-import { buildWeeklyDigestMarkdown, computePersonalInsights } from '../services/insights.js';
-import { downloadMarkdown } from '../services/export.js';
-import { escapeHtml } from '../utils/dates.js';
+import { buildWeeklyDigestMarkdown, computePersonalInsights } from '../services/insights';
+import { downloadMarkdown } from '../services/export';
+import type { DriftStore } from '../types';
+import { escapeHtml } from '../utils/dates';
 
-export function renderLookingBackView(container, store) {
+export function renderLookingBackView(container: HTMLElement, store: DriftStore): void {
   const state = store.getState();
   const logged = state.days.filter((d) => d.savedAt || d.mood || d.note);
   const withPhotos = state.days.filter((d) => Boolean(d.photo));
@@ -18,7 +19,7 @@ export function renderLookingBackView(container, store) {
       ? Math.round(state.days.reduce((sum, d) => sum + (Number(d.signals?.health?.steps) || 0), 0) / state.days.length)
       : 0;
 
-  const tagCounts = new Map();
+  const tagCounts = new Map<string, number>();
   for (const day of logged) {
     for (const tag of day.eveningTags || []) {
       tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
@@ -27,7 +28,7 @@ export function renderLookingBackView(container, store) {
   const sortedTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
   const maxTagCount = sortedTags[0]?.[1] || 1;
 
-  const moodCounts = new Map();
+  const moodCounts = new Map<string, number>();
   for (const day of logged) {
     if (day.mood) {
       moodCounts.set(day.mood, (moodCounts.get(day.mood) || 0) + 1);
@@ -125,7 +126,7 @@ export function renderLookingBackView(container, store) {
     </div>
   `;
 
-  container.querySelector('[data-export-weekly]')?.addEventListener('click', () => {
+  container.querySelector<HTMLButtonElement>('[data-export-weekly]')?.addEventListener('click', () => {
     const md = buildWeeklyDigestMarkdown(state.days);
     downloadMarkdown('drift-weekly-digest.md', md);
   });

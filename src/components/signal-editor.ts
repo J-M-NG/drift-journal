@@ -1,8 +1,9 @@
-import { generatePromptsForSignals } from '../services/prompts.js';
-import { normaliseSignals } from '../services/signals.js';
-import { escapeHtml } from '../utils/dates.js';
+import { generatePromptsForSignals } from '../services/prompts';
+import { normaliseSignals } from '../services/signals';
+import type { DriftStore, JournalEntry } from '../types';
+import { escapeHtml } from '../utils/dates';
 
-export function renderSignalEditor(day, store, isGenerating) {
+export function renderSignalEditor(day: JournalEntry, _store: DriftStore, isGenerating: boolean): string {
   const s = normaliseSignals(day.signals, day.date);
 
   return `
@@ -62,11 +63,11 @@ export function renderSignalEditor(day, store, isGenerating) {
   `;
 }
 
-export function bindSignalEditor(container, day, store) {
-  const form = container.querySelector('[data-signal-form]');
+export function bindSignalEditor(container: HTMLElement, day: JournalEntry, store: DriftStore): void {
+  const form = container.querySelector<HTMLFormElement>('[data-signal-form]');
   if (!form) return;
 
-  form.addEventListener('submit', async (event) => {
+  form.addEventListener('submit', async (event: SubmitEvent) => {
     event.preventDefault();
     const fd = new FormData(form);
     const updatedSignals = normaliseSignals(

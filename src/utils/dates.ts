@@ -1,4 +1,6 @@
-const MONTHS = [
+import type { CalendarCell } from '../types';
+
+const MONTHS: readonly string[] = [
   'January',
   'February',
   'March',
@@ -13,9 +15,17 @@ const MONTHS = [
   'December'
 ];
 
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const WEEKDAYS: readonly string[] = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday'
+];
 
-export function escapeHtml(value) {
+export function escapeHtml(value: unknown): string {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -24,24 +34,24 @@ export function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-export function formatLongDate(isoDate) {
+export function formatLongDate(isoDate: string): string {
   const [y, m, d] = isoDate.split('-').map(Number);
   return `${d} ${MONTHS[m - 1]} ${y}`;
 }
 
-export function formatDayHeading(isoDate) {
+export function formatDayHeading(isoDate: string): string {
   const [y, m, d] = isoDate.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d));
   const weekday = WEEKDAYS[dt.getUTCDay()];
   return `${weekday} ${d} ${MONTHS[m - 1]} ${y}`;
 }
 
-export function formatMonthTitle(monthStr) {
+export function formatMonthTitle(monthStr: string): string {
   const [y, m] = monthStr.split('-').map(Number);
   return `${MONTHS[m - 1]} ${y}`;
 }
 
-export function shiftMonth(monthStr, delta) {
+export function shiftMonth(monthStr: string, delta: number): string {
   const [y, m] = monthStr.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1 + delta, 1));
   const nextY = dt.getUTCFullYear();
@@ -49,7 +59,7 @@ export function shiftMonth(monthStr, delta) {
   return `${nextY}-${nextM}`;
 }
 
-export function shiftDay(isoDate, delta) {
+export function shiftDay(isoDate: string, delta: number): string {
   const [y, m, d] = isoDate.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d + delta));
   const nextY = dt.getUTCFullYear();
@@ -61,14 +71,14 @@ export function shiftDay(isoDate, delta) {
 /**
  * Builds a Monday-to-Sunday 6-week (42-cell) calendar grid for YYYY-MM.
  */
-export function buildMonthGrid(monthStr) {
+export function buildMonthGrid(monthStr: string): CalendarCell[] {
   const [year, month] = monthStr.split('-').map(Number);
   const firstOfMonth = new Date(Date.UTC(year, month - 1, 1));
   const dayOfWeek = firstOfMonth.getUTCDay(); // 0=Sun..6=Sat
   const mondayOffset = (dayOfWeek + 6) % 7; // 0=Mon..6=Sun
 
   const startDate = new Date(Date.UTC(year, month - 1, 1 - mondayOffset));
-  const cells = [];
+  const cells: CalendarCell[] = [];
 
   for (let i = 0; i < 42; i += 1) {
     const dt = new Date(startDate.getTime() + i * 86400000);

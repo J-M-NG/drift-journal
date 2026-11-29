@@ -1,29 +1,41 @@
 import '../static/ui-kit/ui-kit.js';
-import { createStore } from './state/store.js';
-import { renderCalendarDrawer } from './components/calendar-drawer.js';
-import { renderTodayView } from './views/today.js';
-import { renderPastDaysView } from './views/past-days.js';
-import { renderLookingBackView } from './views/looking-back.js';
-import { initDesignReview } from './components/design-review.js';
-import { QUESTION_TYPE_CATALOG } from './services/prompts.js';
-import { allEntriesToMarkdown, downloadMarkdown } from './services/export.js';
-import { clearPinLock, hasPinLock, setPinLock, verifyPinLock } from './services/pin-lock.js';
-import { signInWithMagicLink, signOutSupabase } from './services/supabase.js';
-import { escapeHtml, formatDayHeading, shiftDay } from './utils/dates.js';
+import { createStore } from './state/store';
+import { renderCalendarDrawer } from './components/calendar-drawer';
+import { renderTodayView } from './views/today';
+import { renderPastDaysView } from './views/past-days';
+import { renderLookingBackView } from './views/looking-back';
+import { initDesignReview } from './components/design-review';
+import { QUESTION_TYPE_CATALOG } from './services/prompts';
+import { allEntriesToMarkdown, downloadMarkdown } from './services/export';
+import { clearPinLock, hasPinLock, setPinLock, verifyPinLock } from './services/pin-lock';
+import { signInWithMagicLink, signOutSupabase } from './services/supabase';
+import { escapeHtml, formatDayHeading, shiftDay } from './utils/dates';
+import type { AppState, AppView, JournalEntry } from './types';
+
+function getDialogById(id: string): HTMLDialogElement | null {
+  const el = document.getElementById(id);
+  return el instanceof HTMLDialogElement ? el : null;
+}
+
+function isAppView(value: string | null): value is AppView {
+  return value === 'today' || value === 'past-days' || value === 'looking-back';
+}
 
 const store = createStore();
 const appRoot = document.getElementById('app-root');
 const calendarBody = document.getElementById('calendar-dialog-body');
 const settingsBody = document.getElementById('settings-dialog-body');
-const settingsNavBtn = document.getElementById('settings-nav-btn');
+const settingsNavBtnEl = document.getElementById('settings-nav-btn');
+const settingsNavBtn = settingsNavBtnEl instanceof HTMLButtonElement ? settingsNavBtnEl : null;
 const footerModeNote = document.getElementById('footer-mode-note');
-const photoLightbox = document.getElementById('photo-lightbox');
+const photoLightbox = getDialogById('photo-lightbox');
 const photoLightboxTitle = document.getElementById('photo-lightbox-title');
 const photoLightboxBody = document.getElementById('photo-lightbox-body');
-const themeToggle = document.getElementById('theme-toggle');
+const themeToggleEl = document.getElementById('theme-toggle');
+const themeToggle = themeToggleEl instanceof HTMLButtonElement ? themeToggleEl : null;
 
-function openPhotoLightbox(day) {
-  if (!day?.photo || !photoLightbox) return;
+function openPhotoLightbox(day: JournalEntry | null): void {
+  if (!day?.photo || !photoLightbox || !photoLightboxTitle || !photoLightboxBody) return;
   photoLightboxTitle.textContent = formatDayHeading(day.date);
   photoLightboxBody.innerHTML = `
     <img class="drift-photo-lightbox-img" src="${day.photo.dataUrl}" alt="${escapeHtml(day.photo.caption || 'Daily photo moment')}">
@@ -34,7 +46,7 @@ function openPhotoLightbox(day) {
   photoLightbox.showModal();
 }
 
-function renderSettingsDialog(state) {
+function renderSettingsDialog(state: AppState): void {
   if (!settingsBody) return;
   const prefs = state.questionPrefs;
 
@@ -168,7 +180,7 @@ function renderSettingsDialog(state) {
   `;
 
   settingsBody.querySelector('[data-lock-now]')?.addEventListener('click', () => {
-    document.getElementById('settings-dialog')?.close();
+    getDialogById('settings-dialog')?.close();
     mountPinGate();
   });
 
@@ -177,9 +189,11 @@ function renderSettingsDialog(state) {
     renderSettingsDialog(store.getState());
   });
 
-  settingsBody.querySelector('[data-pin-set-form]')?.addEventListener('submit', async (event) => {
+  const pinSetFormEl = settingsBody.querySelector('[data-pin-set-form]');
+  const pinSetForm = pinSetFormEl instanceof HTMLFormElement ? pinSetFormEl : null;
+  pinSetForm?.addEventListener('submit', async (event: SubmitEvent) => {
     event.preventDefault();
-    const pin = String(new FormData(event.target).get('pin') || '').trim();
+    const pin = String(new FormData(pinSetForm).get('pin') || '').trim();
     try {
       await setPinLock(pin);
       renderSettingsDialog(store.getState());
@@ -193,31 +207,35 @@ function renderSettingsDialog(state) {
     downloadMarkdown('drift-journal-export.md', md || '# Drift\n\nNo logged entries yet.\n');
   });
 
-  const prefsForm = settingsBody.querySelector('[data-question-prefs-form]');
-  const slider = settingsBody.querySelector('#pref-question-count');
-  const sliderOut = settingsBody.querySelector('#pref-question-count-out');
+  const prefsFormEl = settingsBody.querySelector('[data-question-prefs-form]');
+  const prefsForm = prefsFormEl instanceof HTMLFormElement ? prefsFormEl : null;
+  const sliderEl = settingsBody.querySelector('#pref-question-count');
+  const slider = sliderEl instanceof HTMLInputElement ? sliderEl : null;
+  const sliderOutEl = settingsBody.querySelector('#pref-question-count-out');
+  const sliderOut = sliderOutEl instanceof HTMLOutputElement ? sliderOutEl : null;
   slider?.addEventListener('input', () => {
     if (sliderOut) {
       sliderOut.textContent = slider.value;
     }
   });
-  prefsForm?.addEventListener('submit', (event) => {
+  prefsForm?.addEventListener('submit', (event: SubmitEvent) => {
     event.preventDefault();
     const fd = new FormData(prefsForm);
     const questionCount = Number(fd.get('questionCount')) || 3;
     const questionTypes = fd.getAll('questionTypes').map(String);
     store.setQuestionPrefs({ questionCount, questionTypes });
-    document.getElementById('settings-dialog')?.close();
+    getDialogById('settings-dialog')?.close();
   });
 
   settingsBody.querySelector('[data-supabase-signout]')?.addEventListener('click', async () => {
     await signOutSupabase();
-    document.getElementById('settings-dialog')?.close();
+    getDialogById('settings-dialog')?.close();
   });
 
-  const form = settingsBody.querySelector('[data-supabase-signin-form]');
+  const formEl = settingsBody.querySelector('[data-supabase-signin-form]');
+  const form = formEl instanceof HTMLFormElement ? formEl : null;
   const feedback = settingsBody.querySelector('[data-sync-feedback]');
-  form?.addEventListener('submit', async (event) => {
+  form?.addEventListener('submit', async (event: SubmitEvent) => {
     event.preventDefault();
     const email = String(new FormData(form).get('email') || '').trim();
     if (!email) return;
@@ -226,15 +244,21 @@ function renderSettingsDialog(state) {
       if (feedback) {
         feedback.textContent = `Check ${email} for your sign-in link.`;
       }
-    } catch (err) {
+    } catch (err: unknown) {
       if (feedback) {
-        feedback.textContent = err?.message || 'Could not send sign-in link.';
+        const message =
+          err instanceof Error
+            ? err.message
+            : typeof err === 'object' && err !== null && 'message' in err && typeof err.message === 'string'
+              ? err.message
+              : '';
+        feedback.textContent = message || 'Could not send sign-in link.';
       }
     }
   });
 }
 
-function updateNav(activeView) {
+function updateNav(activeView: AppView): void {
   document.querySelectorAll('[data-nav-view]').forEach((link) => {
     const target = link.getAttribute('data-nav-view');
     if (link.tagName === 'A' && link.closest('.jm-header__nav')) {
@@ -247,7 +271,7 @@ function updateNav(activeView) {
   });
 }
 
-function render() {
+function render(): void {
   const state = store.getState();
   updateNav(state.view);
 
@@ -280,10 +304,10 @@ function render() {
 }
 
 document.querySelectorAll('[data-nav-view]').forEach((el) => {
-  el.addEventListener('click', (event) => {
+  el.addEventListener('click', (event: Event) => {
     event.preventDefault();
     const view = el.getAttribute('data-nav-view');
-    if (view) {
+    if (isAppView(view)) {
       store.setView(view);
     }
   });
@@ -298,7 +322,7 @@ if (themeToggle) {
   const SUN_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`;
   const MOON_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
 
-  const syncThemeButton = () => {
+  const syncThemeButton = (): void => {
     const isDark =
       document.documentElement.getAttribute('data-theme') === 'dark' ||
       (!document.documentElement.getAttribute('data-theme') &&
@@ -330,11 +354,14 @@ render();
 designReview.refresh();
 
 // Desktop keyboard shortcuts (ignored when typing in inputs or when a dialog is open)
-document.addEventListener('keydown', (event) => {
+document.addEventListener('keydown', (event: KeyboardEvent) => {
   if (event.metaKey || event.ctrlKey || event.altKey) return;
-  const tag = event.target?.tagName;
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || event.target?.isContentEditable) {
-    return;
+  const target = event.target;
+  if (target instanceof HTMLElement) {
+    const tag = target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) {
+      return;
+    }
   }
   if (document.querySelector('dialog[open]')) return;
 
@@ -345,13 +372,13 @@ document.addEventListener('keydown', (event) => {
     store.setActiveDate(shiftDay(store.getState().activeDate, 1));
     store.setView('today');
   } else if (event.key === 'c') {
-    document.getElementById('calendar-dialog')?.showModal();
+    getDialogById('calendar-dialog')?.showModal();
   } else if (event.key === 'f' && store.getState().view === 'today') {
     store.toggleFocusMode();
   }
 });
 
-function mountPinGate() {
+function mountPinGate(): void {
   if (!hasPinLock() || document.querySelector('.drift-pin-gate')) return;
   const gate = document.createElement('div');
   gate.className = 'drift-pin-gate';
@@ -373,11 +400,15 @@ function mountPinGate() {
   `;
   document.body.appendChild(gate);
 
-  const input = gate.querySelector('#unlock-pin');
-  const errEl = gate.querySelector('[data-pin-error]');
+  const inputEl = gate.querySelector('#unlock-pin');
+  const input = inputEl instanceof HTMLInputElement ? inputEl : null;
+  const errElRaw = gate.querySelector('[data-pin-error]');
+  const errEl = errElRaw instanceof HTMLElement ? errElRaw : null;
   input?.focus();
 
-  gate.querySelector('form')?.addEventListener('submit', async (event) => {
+  const pinFormEl = gate.querySelector('form');
+  const pinForm = pinFormEl instanceof HTMLFormElement ? pinFormEl : null;
+  pinForm?.addEventListener('submit', async (event: SubmitEvent) => {
     event.preventDefault();
     const ok = await verifyPinLock(input?.value || '');
     if (ok) {

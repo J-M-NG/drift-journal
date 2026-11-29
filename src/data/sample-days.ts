@@ -1,6 +1,15 @@
-import { buildOfflinePrompts } from '../services/prompts.js';
+import { buildOfflinePrompts } from '../services/prompts';
+import type { JournalEntry } from '../types';
 
-function makeSvgPhoto(title, subtitle, bgTop, bgBottom, accent) {
+type SampleDaySeed = Omit<JournalEntry, 'daySnapshot' | 'prompts' | 'promptSource'>;
+
+function makeSvgPhoto(
+  title: string,
+  subtitle: string,
+  bgTop: string,
+  bgBottom: string,
+  accent: string
+): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" width="800" height="560">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
@@ -19,7 +28,7 @@ function makeSvgPhoto(title, subtitle, bgTop, bgBottom, accent) {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
-export const DEMO_SNAP_IMAGES = {
+export const DEMO_SNAP_IMAGES: Record<'desk' | 'walk' | 'coffee' | 'rain', string> = {
   desk: makeSvgPhoto('Late afternoon light', 'Sample snap: warm desk corner', '#f3ede0', '#dfebd8', '#3f624d'),
   walk: makeSvgPhoto('Evening canal walk', 'Sample snap: 17:40', '#d8e4ec', '#c5d8cb', '#2f4c3b'),
   coffee: makeSvgPhoto('Morning filter coffee', 'Sample snap: 09:18', '#efe6d8', '#e3d5c3', '#6b5344'),
@@ -28,8 +37,8 @@ export const DEMO_SNAP_IMAGES = {
 
 export const TODAY_DATE = '2026-11-26';
 
-export function createInitialSampleDays() {
-  const days = [
+export function createInitialSampleDays(): JournalEntry[] {
+  const days: SampleDaySeed[] = [
     {
       date: '2026-11-23',
       signals: {
@@ -172,7 +181,7 @@ export function createInitialSampleDays() {
     }
   ];
 
-  return days.map((day) => {
+  return days.map((day): JournalEntry => {
     const generated = buildOfflinePrompts(day.signals);
     return {
       ...day,
@@ -183,7 +192,7 @@ export function createInitialSampleDays() {
   });
 }
 
-export const EVENING_TAG_OPTIONS = [
+export const EVENING_TAG_OPTIONS: string[] = [
   'Moved my body',
   'Got outside',
   'Quiet evening',
