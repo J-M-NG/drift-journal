@@ -1,3 +1,4 @@
+import { getAccessToken } from './supabase';
 import { formatLongDate } from '../utils/dates';
 import type { AskCitation, AskResult, JournalEntry, WeeklyReflection } from '../types';
 
@@ -241,9 +242,13 @@ export async function askJournal(query: string, days: JournalEntry[]): Promise<A
   }
 
   try {
+    const token = await getAccessToken();
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = `Bearer ${token}`;
+
     const response = await fetch('/api/ask', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({
         query: cleanQuery,
         entries: sanitiseEntriesForApi(days)
@@ -269,9 +274,13 @@ export async function askJournal(query: string, days: JournalEntry[]): Promise<A
 
 export async function generateWeeklyReflection(days: JournalEntry[]): Promise<WeeklyReflection> {
   try {
+    const token = await getAccessToken();
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = `Bearer ${token}`;
+
     const response = await fetch('/api/reflections', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({
         entries: sanitiseEntriesForApi(days).slice(0, 7)
       })

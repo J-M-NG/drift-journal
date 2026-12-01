@@ -182,7 +182,8 @@ export function buildOfflinePrompts(
  */
 export async function generatePromptsForSignals(
   signals?: RawSignalInput | null,
-  preferences: RawQuestionPrefs | null = DEFAULT_QUESTION_PREFS
+  preferences: RawQuestionPrefs | null = DEFAULT_QUESTION_PREFS,
+  recentContext: Array<{ date: string; mood?: string; eveningTags?: string[]; note?: string }> = []
 ): Promise<GeneratedPrompts> {
   const normalised = normaliseSignals(signals);
   const prefs = normaliseQuestionPrefs(preferences);
@@ -190,7 +191,7 @@ export async function generatePromptsForSignals(
     const response = await fetch('/api/prompts', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ signals: normalised, preferences: prefs })
+      body: JSON.stringify({ signals: normalised, preferences: prefs, recentContext })
     });
 
     if (!response.ok) {

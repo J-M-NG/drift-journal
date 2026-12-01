@@ -1,5 +1,5 @@
 import { createEmptySignals } from '../services/signals';
-import { getSupabaseClient } from '../services/supabase';
+import { getAccessToken, getSupabaseClient } from '../services/supabase';
 import type {
   DemoStoragePayload,
   JournalEntry,
@@ -165,6 +165,22 @@ export function createSupabaseStorageAdapter(userId: string): RemoteStorageAdapt
         .upsert(row, { onConflict: 'user_id,entry_date' });
 
       if (error) throw error;
+
+      // Index entry into pgvector asynchronously without blocking UI save
+      getAccessToken()
+        .then((token) => {
+          if (!token) return;
+          return fetch('/api/embed', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({ entry: day })
+          });
+        })
+        .catch(() => {});
+
       return photoPath && day.photo ? { ...day, photo: { ...day.photo, storagePath: photoPath } } : day;
     }
   };

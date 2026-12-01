@@ -6,6 +6,8 @@ import {
   searchJournalEntries
 } from '../src/services/memory';
 
+import { buildEntryDocument, extractBearerToken } from '../api/_lib/memory-store';
+
 describe('memory service', () => {
   it('ranks relevant entries with dated citations for semantic queries', () => {
     const days = createInitialSampleDays();
@@ -31,5 +33,20 @@ describe('memory service', () => {
     expect(reflection.title).toContain('Week of');
     expect(reflection.letter.length).toBeGreaterThan(80);
     expect(reflection.letter).not.toContain('—');
+  });
+
+  it('builds a structured embedding document from a journal entry', () => {
+    const days = createInitialSampleDays();
+    const doc = buildEntryDocument(days[1]);
+
+    expect(doc).toContain('21 November 2026');
+    expect(doc).toContain('Mood: Light');
+    expect(doc).toContain('Long canal walk');
+  });
+
+  it('extracts Bearer tokens safely', () => {
+    expect(extractBearerToken('Bearer abc.123')).toBe('abc.123');
+    expect(extractBearerToken('Basic xyz')).toBeNull();
+    expect(extractBearerToken(undefined)).toBeNull();
   });
 });

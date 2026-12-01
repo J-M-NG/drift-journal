@@ -1,6 +1,12 @@
 import { buildOfflineAskAnswer, searchJournalEntries } from '../src/services/memory';
 import { normaliseSignals } from '../src/services/signals';
-import type { ApiRequest, ApiResponse, JournalEntry } from '../src/types';
+import {
+  embedText,
+  extractBearerToken,
+  getAuthenticatedUserId,
+  matchEntriesByVector
+} from './_lib/memory-store';
+import type { ApiRequest, ApiResponse, AskCitation, JournalEntry } from '../src/types';
 
 const DEFAULT_MODEL = 'gemini-2.5-flash-lite';
 const MAX_PAYLOAD_CHARS = 32_000;
@@ -46,7 +52,7 @@ export default async function handler(
   }
 
   const query = String(req.body?.query || '').trim().slice(0, 300);
-  const entries = normaliseEntries(req.body?.entries);
+  let entries = normaliseEntries(req.body?.entries);
 
   if (!query) {
     return res.status(400).json({ error: 'Query is required' });
@@ -54,7 +60,45 @@ export default async function handler(
 
   const apiKey = process.env.GEMINI_API_KEY;
   const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
-  const citations = searchJournalEntries(query, entries, 3);
+  let citations: AskCitation[] = [];
+
+  // If authenticated with Supabase + Gemini key, retrieve semantic matches via pgvector
+  const token = extractBearerToken(req.headers?.authorization);
+  if (token && apiKey) {
+    const userId = await getAuthenticatedUserId(token);
+    if (userId) {
+      const queryEmbedding = await embedText(query);
+      if (queryEmbedding) {
+        const vectorMatches = await matchEntriesByVector(token, queryEmbedding, 4);
+        if (vectorMatches.length > 0) {
+          entries = vectorMatches.map((row) => ({
+            date: row.entry_date,
+            signals: normaliseSignals(row.signals || {}, row.entry_date),
+            daySnapshot: row.day_snapshot || '',
+            prompts: [],
+            promptSource: 'offline',
+            mood: row.mood || '',
+            answers: {},
+            eveningTags: row.evening_tags || [],
+            note: row.note || '',
+            pingTime: '15:42',
+            photo: null,
+            savedAt: row.entry_date
+          }));
+          citations = vectorMatches.map((row) => ({
+            date: row.entry_date,
+            mood: row.mood || 'Unmarked',
+            snippet: row.note?.trim() || row.day_snapshot?.trim() || 'Logged check-in',
+            score: Math.round(row.similarity * 100) / 100
+          }));
+        }
+      }
+    }
+  }
+
+  if (citations.length === 0) {
+    citations = searchJournalEntries(query, entries, 3);
+  }
 
   if (!apiKey || entries.length === 0) {
     return res.status(200).json(buildOfflineAskAnswer(query, entries));

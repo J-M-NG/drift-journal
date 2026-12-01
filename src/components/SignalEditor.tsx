@@ -49,8 +49,18 @@ export function SignalEditor({ day, store, isGenerating }: SignalEditorProps) {
     store.updateDay(day.date, { signals: updatedSignals });
     store.setGeneratingPrompts(true);
     try {
-      const prefs = store.getState().questionPrefs;
-      const generated = await generatePromptsForSignals(updatedSignals, prefs);
+      const state = store.getState();
+      const recentContext = [...state.days]
+        .filter((d) => d.date !== day.date && (d.savedAt || d.mood || d.note))
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .slice(0, 3)
+        .map((d) => ({
+          date: d.date,
+          mood: d.mood,
+          eveningTags: d.eveningTags,
+          note: d.note
+        }));
+      const generated = await generatePromptsForSignals(updatedSignals, state.questionPrefs, recentContext);
       store.updateDay(day.date, {
         daySnapshot: generated.daySnapshot,
         prompts: generated.prompts,
