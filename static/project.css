@@ -710,3 +710,71 @@
     align-items: flex-start;
   }
 }
+
+/* 6. GitHub Pages portfolio showcase */
+.drift-showcase {
+  padding-block: var(--jm-space-6) var(--jm-space-9);
+}
+
+.drift-showcase__hero {
+  max-width: 46rem;
+  padding-bottom: var(--jm-space-5);
+  border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
+}
+
+.drift-showcase__title {
+  margin: 0;
+  font-size: clamp(2rem, 4.5vw, 2.85rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.drift-showcase__lead {
+  margin: 0;
+  font-size: var(--jm-font-size-lg);
+  line-height: var(--jm-line-height-normal);
+  color: var(--jm-colour-text-secondary);
+  max-width: 60ch;
+}
+
+.drift-showcase__section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--jm-space-3);
+}
+
+.drift-showcase__section-head h2,
+.drift-showcase__section-head p {
+  margin: 0;
+}
+
+.drift-preview-shell {
+  display: flex;
+  justify-content: center;
+  padding: var(--jm-space-4);
+  background-color: var(--jm-colour-surface-sunken);
+  border: var(--jm-border-width) solid var(--jm-colour-border);
+  border-radius: var(--jm-radius-md);
+}
+
+.drift-preview-frame {
+  display: block;
+  width: 100%;
+  height: 40rem;
+  border: var(--jm-border-width) solid var(--jm-colour-border);
+  border-radius: var(--jm-radius-sm);
+  background-color: var(--jm-colour-background);
+  transition: width var(--jm-duration-normal) var(--jm-ease-standard);
+}
+
+.drift-preview-frame--mobile {
+  width: min(100%, 24.375rem);
+}
+
+.drift-decisions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--jm-space-4);
+}
