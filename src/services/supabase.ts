@@ -43,3 +43,10 @@ export async function signOutSupabase(): Promise<void> {
   const { error } = await client.auth.signOut();
   if (error) throw error;
 }
+
+export async function getAccessToken(): Promise<string | null> {
+  const client = getSupabaseClient();
+  if (!client) return null;
+  const { data } = await client.auth.getSession();
+  return data?.session?.access_token || null;
+}

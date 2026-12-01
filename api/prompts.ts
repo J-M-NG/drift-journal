@@ -10,9 +10,17 @@ import type {
   SignalSnapshot
 } from '../src/types';
 
+export interface RecentContextItem {
+  date: string;
+  mood?: string;
+  eveningTags?: string[];
+  note?: string;
+}
+
 export interface PromptsRequestBody {
   signals?: RawSignalInput;
   preferences?: RawQuestionPrefs;
+  recentContext?: RecentContextItem[];
 }
 
 interface GeminiCandidatePart {
@@ -93,6 +101,15 @@ export default async function handler(
     return res.status(200).json(buildOfflinePrompts(signals, prefs));
   }
 
+  const recentContext = Array.isArray(req.body?.recentContext)
+    ? req.body.recentContext.slice(0, 4).map((item) => ({
+        date: String(item.date || '').slice(0, 10),
+        mood: String(item.mood || '').slice(0, 30),
+        eveningTags: Array.isArray(item.eveningTags) ? item.eveningTags.slice(0, 4).map(String) : [],
+        note: String(item.note || '').slice(0, 160)
+      }))
+    : [];
+
   try {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
     const response = await fetch(endpoint, {
@@ -106,7 +123,15 @@ export default async function handler(
         contents: [
           {
             role: 'user',
-            parts: [{ text: `Daily signal snapshot:\n${JSON.stringify(signals)}` }]
+            parts: [
+              {
+                text: `Daily signal snapshot:\n${JSON.stringify(signals)}${
+                  recentContext.length > 0
+                    ? `\n\nRecent days for gentle continuity (do not repeat yesterday's wording):\n${JSON.stringify(recentContext)}`
+                    : ''
+                }`
+              }
+            ]
           }
         ],
         generationConfig: {

@@ -1,6 +1,7 @@
 import preact from '@preact/preset-vite';
 import { defineConfig, type Connect, type Plugin } from 'vite';
 import askHandler, { type AskRequestBody } from './api/ask';
+import embedHandler, { type EmbedRequestBody } from './api/embed';
 import promptsHandler, { type PromptsRequestBody } from './api/prompts';
 import reflectionsHandler, { type ReflectionsRequestBody } from './api/reflections';
 import type { ApiRequest, ApiResponse } from './src/types';
@@ -62,6 +63,7 @@ function localApiPlugin(): Plugin {
       attachJsonPostRoute<PromptsRequestBody>(server.middlewares, '/api/prompts', promptsHandler);
       attachJsonPostRoute<AskRequestBody>(server.middlewares, '/api/ask', askHandler);
       attachJsonPostRoute<ReflectionsRequestBody>(server.middlewares, '/api/reflections', reflectionsHandler);
+      attachJsonPostRoute<EmbedRequestBody>(server.middlewares, '/api/embed', embedHandler);
     }
   };
 }

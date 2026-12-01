@@ -1,5 +1,10 @@
 import { buildOfflineReflection } from '../src/services/memory';
 import { normaliseSignals } from '../src/services/signals';
+import {
+  extractBearerToken,
+  getAuthenticatedUserId,
+  saveWeeklyReflectionToSupabase
+} from './_lib/memory-store';
 import type { ApiRequest, ApiResponse, JournalEntry } from '../src/types';
 
 const DEFAULT_MODEL = 'gemini-2.5-flash-lite';
@@ -31,6 +36,24 @@ function normaliseEntries(rawEntries: Partial<JournalEntry>[] | undefined): Jour
   });
 }
 
+async function persistIfAuthenticated(
+  req: ApiRequest<ReflectionsRequestBody>,
+  reflection: {
+    weekStart: string;
+    weekEnd: string;
+    title: string;
+    letter: string;
+    source: string;
+    generatedAt: string;
+  }
+): Promise<void> {
+  const token = extractBearerToken(req.headers?.authorization);
+  if (!token) return;
+  const userId = await getAuthenticatedUserId(token);
+  if (!userId) return;
+  await saveWeeklyReflectionToSupabase(token, userId, reflection);
+}
+
 export default async function handler(
   req: ApiRequest<ReflectionsRequestBody>,
   res: ApiResponse
@@ -50,6 +73,7 @@ export default async function handler(
   const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
 
   if (!apiKey || entries.length === 0) {
+    await persistIfAuthenticated(req, offline);
     return res.status(200).json(offline);
   }
 
@@ -97,6 +121,7 @@ export default async function handler(
     });
 
     if (!response.ok) {
+      await persistIfAuthenticated(req, offline);
       return res.status(200).json(offline);
     }
 
@@ -105,22 +130,27 @@ export default async function handler(
     };
     const text = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!text) {
+      await persistIfAuthenticated(req, offline);
       return res.status(200).json(offline);
     }
 
     const parsed = JSON.parse(text) as { title?: string; letter?: string };
     if (!parsed?.letter) {
+      await persistIfAuthenticated(req, offline);
       return res.status(200).json(offline);
     }
 
-    return res.status(200).json({
+    const result = {
       ...offline,
       title: parsed.title ? String(parsed.title) : offline.title,
       letter: String(parsed.letter),
       source: 'gemini',
       generatedAt: new Date().toISOString()
-    });
+    };
+    await persistIfAuthenticated(req, result);
+    return res.status(200).json(result);
   } catch {
+    await persistIfAuthenticated(req, offline);
     return res.status(200).json(offline);
   }
 }
