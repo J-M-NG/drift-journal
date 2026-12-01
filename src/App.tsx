@@ -59,6 +59,27 @@ export function App({ store }: AppProps) {
 
   useEffect(() => {
     store.initSupabaseAuth();
+    const params = new URLSearchParams(window.location.search);
+    const spotifyStatus = params.get('spotify');
+    if (spotifyStatus) {
+      if (spotifyStatus === 'connected') {
+        store.setStatusBanner({
+          variant: 'success',
+          title: 'Spotify connected',
+          body: 'Open Settings to sync your recent listening into today.'
+        });
+      } else if (spotifyStatus !== 'cancelled') {
+        store.setStatusBanner({
+          variant: 'warning',
+          title: 'Spotify connection incomplete',
+          body: 'Please try connecting Spotify again from Settings.'
+        });
+      }
+      params.delete('spotify');
+      const cleanSearch = params.toString();
+      const nextUrl = `${window.location.pathname}${cleanSearch ? `?${cleanSearch}` : ''}${window.location.hash}`;
+      window.history.replaceState({}, '', nextUrl);
+    }
   }, [store]);
 
   const state = store.getState();

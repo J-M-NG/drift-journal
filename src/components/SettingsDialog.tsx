@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { allEntriesToMarkdown, downloadMarkdown } from '../services/export';
 import { clearPinLock, hasPinLock, setPinLock } from '../services/pin-lock';
-import { QUESTION_TYPE_CATALOG } from '../services/prompts';
-import { signInWithMagicLink, signOutSupabase } from '../services/supabase';
-import type { AppState, ConnectorStatus, DriftStore, QuestionTypeId } from '../types';
+import { generatePromptsForSignals, QUESTION_TYPE_CATALOG } from '../services/prompts';
+import { getAccessToken, signInWithMagicLink, signOutSupabase } from '../services/supabase';
+import type { AppState, ConnectorStatus, DriftStore, QuestionTypeId, SpotifySignals } from '../types';
 
 interface SettingsDialogProps {
   open: boolean;
@@ -22,6 +22,8 @@ export function SettingsDialog({ open, state, store, onClose }: SettingsDialogPr
   const [pinFeedback, setPinFeedback] = useState('');
   const [pinEnabled, setPinEnabled] = useState(() => hasPinLock());
   const [connectors, setConnectors] = useState<ConnectorStatus | null>(null);
+  const [spotifyBusy, setSpotifyBusy] = useState(false);
+  const [spotifyFeedback, setSpotifyFeedback] = useState('');
 
   useEffect(() => {
     setQuestionCount(state.questionPrefs.questionCount);
@@ -33,7 +35,12 @@ export function SettingsDialog({ open, state, store, onClose }: SettingsDialogPr
     if (!dialog) return;
     if (open && !dialog.open) {
       dialog.showModal();
-      fetch('/api/connectors/status')
+      getAccessToken()
+        .then((token) =>
+          fetch('/api/connectors/status', {
+            headers: token ? { Authorization: `Bearer ${token}` } : undefined
+          })
+        )
         .then((r) => (r.ok ? r.json() : null))
         .then((data: ConnectorStatus | null) => {
           if (data) setConnectors(data);
@@ -95,6 +102,86 @@ export function SettingsDialog({ open, state, store, onClose }: SettingsDialogPr
     clearPinLock();
     setPinEnabled(false);
     setPinFeedback('App PIN removed.');
+  }
+
+  async function handleConnectSpotify() {
+    setSpotifyBusy(true);
+    setSpotifyFeedback('');
+    try {
+      const token = await getAccessToken();
+      if (!token) {
+        setSpotifyFeedback('Sign in with Supabase above first to link Spotify.');
+        return;
+      }
+      const res = await fetch('/api/connectors/spotify/auth', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ origin: window.location.origin })
+      });
+      const data = (await res.json()) as { configured?: boolean; url?: string; error?: string };
+      if (!data.configured) {
+        setSpotifyFeedback('Set SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET on the server to enable OAuth.');
+        return;
+      }
+      if (data.url) {
+        window.location.assign(data.url);
+      } else {
+        setSpotifyFeedback(data.error || 'Could not start Spotify OAuth.');
+      }
+    } catch {
+      setSpotifyFeedback('Unable to reach Spotify auth endpoint.');
+    } finally {
+      setSpotifyBusy(false);
+    }
+  }
+
+  async function handleSyncSpotify() {
+    setSpotifyBusy(true);
+    setSpotifyFeedback('');
+    try {
+      const token = await getAccessToken();
+      if (!token) {
+        setSpotifyFeedback('Sign in with Supabase first.');
+        return;
+      }
+      const res = await fetch('/api/connectors/spotify/sync', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ date: state.activeDate })
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        spotify?: SpotifySignals;
+        tracksCount?: number;
+        reason?: string;
+      };
+      if (!data.ok || !data.spotify) {
+        setSpotifyFeedback(
+          data.reason === 'not_connected' ? 'Connect Spotify first.' : 'Could not sync Spotify.'
+        );
+        return;
+      }
+      const currentDay = store.ensureDay(state.activeDate);
+      const nextSignals = { ...currentDay.signals, spotify: data.spotify };
+      store.updateDay(state.activeDate, { signals: nextSignals });
+      const generated = await generatePromptsForSignals(nextSignals, state.questionPrefs);
+      store.updateDay(state.activeDate, {
+        daySnapshot: generated.daySnapshot,
+        prompts: generated.prompts,
+        promptSource: generated.source
+      });
+      setSpotifyFeedback(`Synced ${data.tracksCount ?? 0} recent tracks (${data.spotify.listeningMinutes}m).`);
+    } catch {
+      setSpotifyFeedback('Unable to sync Spotify listening.');
+    } finally {
+      setSpotifyBusy(false);
+    }
   }
 
   return (
@@ -208,7 +295,33 @@ export function SettingsDialog({ open, state, store, onClose }: SettingsDialogPr
             <dl class="jm-summary-list jm-summary-list--no-actions">
               <div class="jm-summary-list__row">
                 <dt>Spotify</dt>
-                <dd><span class={`jm-tag ${connectors.spotify ? 'jm-tag--success' : ''}`}>{connectors.spotify ? 'Ready' : 'Planned'}</span></dd>
+                <dd>
+                  <div class="jm-cluster">
+                    <span class={`jm-tag ${connectors.spotifyConnected ? 'jm-tag--success' : connectors.spotify ? 'jm-tag--info' : ''}`}>
+                      {connectors.spotifyConnected ? 'Connected' : connectors.spotify ? 'Ready' : 'Demo'}
+                    </span>
+                    {connectors.spotify && !connectors.spotifyConnected && (
+                      <button
+                        type="button"
+                        class="jm-button jm-button--secondary"
+                        disabled={spotifyBusy}
+                        onClick={handleConnectSpotify}
+                      >
+                        Connect Spotify
+                      </button>
+                    )}
+                    {connectors.spotify && connectors.spotifyConnected && (
+                      <button
+                        type="button"
+                        class="jm-button jm-button--secondary"
+                        disabled={spotifyBusy}
+                        onClick={handleSyncSpotify}
+                      >
+                        {spotifyBusy ? 'Syncing...' : 'Sync listening'}
+                      </button>
+                    )}
+                  </div>
+                </dd>
               </div>
               <div class="jm-summary-list__row">
                 <dt>Google Calendar</dt>
@@ -219,6 +332,7 @@ export function SettingsDialog({ open, state, store, onClose }: SettingsDialogPr
                 <dd><span class={`jm-tag ${connectors.appleHealthShortcut ? 'jm-tag--success' : ''}`}>{connectors.appleHealthShortcut ? 'Ready' : 'Planned'}</span></dd>
               </div>
             </dl>
+            {spotifyFeedback && <p class="jm-secondary-text">{spotifyFeedback}</p>}
           </section>
         )}
 

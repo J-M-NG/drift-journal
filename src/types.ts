@@ -197,6 +197,7 @@ export interface ConnectorStatus {
   appleHealthShortcut: boolean;
   googleCalendar: boolean;
   spotify: boolean;
+  spotifyConnected?: boolean;
   webPush: boolean;
 }
 
@@ -230,10 +231,12 @@ export interface DriftStore {
 export interface ApiRequest<TBody = Record<string, unknown>> {
   method?: string;
   headers?: Record<string, string | string[] | undefined>;
+  query?: Record<string, string | string[] | undefined>;
   body?: TBody;
 }
 
 export interface ApiResponse {
   status(code: number): ApiResponse;
   json(payload: unknown): unknown;
+  redirect?(statusOrUrl: number | string, url?: string): unknown;
 }
