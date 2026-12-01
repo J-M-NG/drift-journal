@@ -132,9 +132,32 @@ export interface StatusBanner {
   body: string;
 }
 
-export type AppView = 'today' | 'past-days' | 'looking-back';
+export type AppView = 'today' | 'past-days' | 'ask' | 'looking-back';
 export type PageMode = 'edit' | 'read';
 export type StorageMode = 'demo' | 'supabase';
+
+export interface AskCitation {
+  date: string;
+  mood: string;
+  snippet: string;
+  score: number;
+}
+
+export interface AskResult {
+  query: string;
+  answer: string;
+  source: PromptSource;
+  citations: AskCitation[];
+}
+
+export interface WeeklyReflection {
+  weekStart: string;
+  weekEnd: string;
+  title: string;
+  letter: string;
+  source: PromptSource;
+  generatedAt: string;
+}
 
 export interface AppState {
   view: AppView;

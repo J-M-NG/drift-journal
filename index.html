@@ -10,118 +10,16 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="drift">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f4f4">
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f0f0f">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d0e11">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=DM+Sans:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="/static/ui-kit/ui-kit.css">
     <link rel="stylesheet" href="/static/project.css">
   </head>
   <body>
-    <div class="jm-page">
-      <a class="jm-skip-link" href="#main">Skip to main content</a>
-
-      <header class="jm-header" data-review-id="header" data-review-label="Header & navigation">
-        <div class="jm-header__inner">
-          <a class="jm-header__name drift-brand" href="#today" data-nav-view="today">
-            <span>drift</span><span class="drift-brand__dot" aria-hidden="true"></span>
-          </a>
-          <nav class="jm-header__nav" aria-label="Primary">
-            <ul class="drift-nav-list">
-              <li><a class="drift-nav-link" href="#today" data-nav-view="today" aria-current="page">Today</a></li>
-              <li><a class="drift-nav-link" href="#past-days" data-nav-view="past-days">Past days</a></li>
-              <li><a class="drift-nav-link" href="#looking-back" data-nav-view="looking-back">Looking back</a></li>
-              <li>
-                <button
-                  type="button"
-                  class="jm-button jm-button--secondary drift-icon-btn"
-                  data-jm-dialog-open="calendar-dialog"
-                  aria-label="Open month calendar"
-                  title="Month calendar"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="3" y="4" width="18" height="18" rx="2"></rect>
-                    <line x1="16" y1="2" x2="16" y2="6"></line>
-                    <line x1="8" y1="2" x2="8" y2="6"></line>
-                    <line x1="3" y1="10" x2="21" y2="10"></line>
-                  </svg>
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  class="jm-button jm-button--secondary drift-icon-btn"
-                  data-jm-dialog-open="settings-dialog"
-                  id="settings-nav-btn"
-                  aria-label="Open settings"
-                  title="Settings"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="3"></circle>
-                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                  </svg>
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  class="jm-button jm-button--secondary drift-icon-btn"
-                  id="theme-toggle"
-                  aria-pressed="false"
-                  aria-label="Switch to dark theme"
-                  title="Switch theme"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                  </svg>
-                </button>
-              </li>
-            </ul>
-          </nav>
-        </div>
-      </header>
-
-      <main id="main" class="jm-container">
-        <div id="app-root" aria-live="polite"></div>
-      </main>
-
-      <footer class="jm-footer">
-        <div class="jm-footer__inner">
-          <p class="jm-secondary-text" id="footer-mode-note">
-            Drift Demo Mode: entries stay in your browser unless you sign in to sync.
-          </p>
-        </div>
-      </footer>
-    </div>
-
-    <dialog class="jm-dialog" id="calendar-dialog" aria-labelledby="calendar-dialog-title">
-      <div class="jm-dialog__header">
-        <h2 class="jm-dialog__title" id="calendar-dialog-title">Month calendar</h2>
-        <form method="dialog">
-          <button class="jm-dialog__close" type="submit">Close</button>
-        </form>
-      </div>
-      <div class="jm-dialog__body" id="calendar-dialog-body"></div>
-    </dialog>
-
-    <dialog class="jm-dialog" id="settings-dialog" aria-labelledby="settings-dialog-title">
-      <div class="jm-dialog__header">
-        <h2 class="jm-dialog__title" id="settings-dialog-title">Settings</h2>
-        <form method="dialog">
-          <button class="jm-dialog__close" type="submit">Close</button>
-        </form>
-      </div>
-      <div class="jm-dialog__body jm-stack jm-stack--loose" id="settings-dialog-body"></div>
-    </dialog>
-
-    <dialog class="jm-dialog" id="photo-lightbox" aria-labelledby="photo-lightbox-title">
-      <div class="jm-dialog__header">
-        <h2 class="jm-dialog__title" id="photo-lightbox-title">Daily photo moment</h2>
-        <form method="dialog">
-          <button class="jm-dialog__close" type="submit">Close</button>
-        </form>
-      </div>
-      <div class="jm-dialog__body jm-stack" id="photo-lightbox-body"></div>
-    </dialog>
-
-    <script type="module" src="/src/main.ts"></script>
+    <div id="app"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
