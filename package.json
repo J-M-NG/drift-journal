@@ -12,12 +12,14 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2",
     "vite": "^6.0.0",
     "vitest": "^2.1.0"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.119.2"
+    "@supabase/supabase-js": "^2.119.2",
+    "preact": "^11.2.0"
   }
 }

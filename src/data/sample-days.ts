@@ -40,6 +40,109 @@ export const TODAY_DATE = '2026-11-26';
 export function createInitialSampleDays(): JournalEntry[] {
   const days: SampleDaySeed[] = [
     {
+      date: '2026-11-20',
+      signals: {
+        date: '2026-11-20',
+        google: {
+          meetingsCount: 5,
+          meetingHours: 4.0,
+          events: ['Sprint retro', 'Roadmap review'],
+          bookings: []
+        },
+        spotify: {
+          listeningMinutes: 35,
+          topVibe: 'electronic',
+          artists: ['Bicep', 'Caribou']
+        },
+        health: {
+          sleepHours: 5.9,
+          workout: '',
+          steps: 4100
+        }
+      },
+      mood: 'Drained',
+      answers: {
+        energy: ['Drained'],
+        pace: ['Rushed'],
+        highlights: ['Wrapped up the week']
+      },
+      eveningTags: ['Screen-heavy', 'Early night'],
+      note: 'Too many back-to-back calls left little headroom. Turned off notifications at 19:00 and read.',
+      pingTime: '19:08',
+      photo: {
+        dataUrl: DEMO_SNAP_IMAGES.rain,
+        caption: 'Rain on the window after signing off',
+        capturedAt: '19:12'
+      },
+      savedAt: '2026-11-20T21:15:00Z'
+    },
+    {
+      date: '2026-11-21',
+      signals: {
+        date: '2026-11-21',
+        google: {
+          meetingsCount: 0,
+          meetingHours: 0,
+          events: [],
+          bookings: ['Borough Market coffee at 10:30']
+        },
+        spotify: {
+          listeningMinutes: 110,
+          topVibe: 'indie folk',
+          artists: ['Bon Iver', 'Nick Drake']
+        },
+        health: {
+          sleepHours: 8.4,
+          workout: 'Long canal walk (65 min)',
+          steps: 13400
+        }
+      },
+      mood: 'Light',
+      answers: {
+        energy: ['Light'],
+        pace: ['Unrushed'],
+        highlights: ['Borough Market coffee at 10:30', 'Long canal walk']
+      },
+      eveningTags: ['Moved my body', 'Got outside', 'Cooked well'],
+      note: 'Slow Saturday morning with filter coffee and a long walk along the canal. Felt completely reset.',
+      pingTime: '11:22',
+      photo: null,
+      savedAt: '2026-11-21T22:05:00Z'
+    },
+    {
+      date: '2026-11-22',
+      signals: {
+        date: '2026-11-22',
+        google: {
+          meetingsCount: 0,
+          meetingHours: 0,
+          events: [],
+          bookings: ['Sunday roast with family at 13:30']
+        },
+        spotify: {
+          listeningMinutes: 75,
+          topVibe: 'ambient',
+          artists: ['Brian Eno', 'Ryuichi Sakamoto']
+        },
+        health: {
+          sleepHours: 7.9,
+          workout: '',
+          steps: 7200
+        }
+      },
+      mood: 'Steady',
+      answers: {
+        energy: ['Steady'],
+        pace: ['Unrushed'],
+        highlights: ['Sunday roast with family at 13:30']
+      },
+      eveningTags: ['Social', 'Quiet evening', 'Good sleep'],
+      note: 'Easy Sunday afternoon with family and zero screen time until evening.',
+      pingTime: '14:40',
+      photo: null,
+      savedAt: '2026-11-22T21:30:00Z'
+    },
+    {
       date: '2026-11-23',
       signals: {
         date: '2026-11-23',
