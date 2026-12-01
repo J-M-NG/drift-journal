@@ -1,17 +1,31 @@
-import { createInitialSampleDays, TODAY_DATE } from '../data/sample-days.js';
-import { normaliseSignals } from '../services/signals.js';
-import { buildOfflinePrompts, DEFAULT_QUESTION_PREFS, normaliseQuestionPrefs } from '../services/prompts.js';
-import { generateRandomPingTime } from '../services/photo-ping.js';
-import { getSupabaseClient, isSupabaseConfigured } from '../services/supabase.js';
-import { createSupabaseStorageAdapter, DemoStorageAdapter } from './storage-adapter.js';
+import type { Session } from '@supabase/supabase-js';
+import { createInitialSampleDays, TODAY_DATE } from '../data/sample-days';
+import { normaliseSignals } from '../services/signals';
+import { buildOfflinePrompts, DEFAULT_QUESTION_PREFS, normaliseQuestionPrefs } from '../services/prompts';
+import { generateRandomPingTime } from '../services/photo-ping';
+import { getSupabaseClient, isSupabaseConfigured } from '../services/supabase';
+import { createSupabaseStorageAdapter, DemoStorageAdapter } from './storage-adapter';
+import type {
+  AppState,
+  AppView,
+  DayUpdater,
+  DriftStore,
+  JournalEntry,
+  PageMode,
+  RawQuestionPrefs,
+  RemoteStorageAdapter,
+  StatusBanner,
+  StoreListener,
+  UpdateDayOptions
+} from '../types';
 
-export function createStore() {
+export function createStore(): DriftStore {
   const persisted = typeof window !== 'undefined' ? DemoStorageAdapter.load() : null;
   const initialDays = persisted?.days?.length ? persisted.days : createInitialSampleDays();
 
-  let remoteAdapter = null;
+  let remoteAdapter: RemoteStorageAdapter | null = null;
 
-  const state = {
+  const state: AppState = {
     view: 'today',
     activeDate: persisted?.activeDate || TODAY_DATE,
     calendarMonth: '2026-11',
@@ -27,9 +41,9 @@ export function createStore() {
     user: null
   };
 
-  const listeners = new Set();
+  const listeners = new Set<StoreListener>();
 
-  function notify() {
+  function notify(): void {
     if (typeof window !== 'undefined' && state.storageMode === 'demo') {
       DemoStorageAdapter.save({
         activeDate: state.activeDate,
@@ -42,11 +56,11 @@ export function createStore() {
     }
   }
 
-  function getDay(date = state.activeDate) {
+  function getDay(date: string = state.activeDate): JournalEntry | null {
     return state.days.find((d) => d.date === date) || null;
   }
 
-  function ensureDay(date) {
+  function ensureDay(date: string): JournalEntry {
     let day = getDay(date);
     if (day) return day;
     day = {
@@ -86,18 +100,22 @@ export function createStore() {
     return day;
   }
 
-  function updateDay(date, updater, { syncRemote = false } = {}) {
+  function updateDay(
+    date: string,
+    updater: DayUpdater,
+    { syncRemote = false }: UpdateDayOptions = {}
+  ): JournalEntry {
     const existing = ensureDay(date);
     const updated = typeof updater === 'function' ? updater(existing) : { ...existing, ...updater };
     state.days = state.days.map((d) => (d.date === date ? updated : d));
     notify();
 
     if (syncRemote && remoteAdapter) {
-      remoteAdapter.saveDay(updated).catch((err) => {
+      remoteAdapter.saveDay(updated).catch((err: unknown) => {
         state.statusBanner = {
           variant: 'warning',
           title: 'Cloud sync paused',
-          body: err?.message || 'Could not reach Supabase right now.'
+          body: err instanceof Error && err.message ? err.message : 'Could not reach Supabase right now.'
         };
         notify();
       });
@@ -106,11 +124,11 @@ export function createStore() {
     return updated;
   }
 
-  async function initSupabaseAuth() {
+  async function initSupabaseAuth(): Promise<void> {
     const client = getSupabaseClient();
     if (!client) return;
 
-    const applySession = async (session) => {
+    const applySession = async (session: Session | null): Promise<void> => {
       if (session?.user) {
         state.user = session.user;
         state.storageMode = 'supabase';
@@ -120,11 +138,11 @@ export function createStore() {
           if (remoteDays.length > 0) {
             state.days = remoteDays;
           }
-        } catch (err) {
+        } catch (err: unknown) {
           state.statusBanner = {
             variant: 'warning',
             title: 'Could not load cloud entries',
-            body: err?.message || 'Showing local entries for now.'
+            body: err instanceof Error && err.message ? err.message : 'Showing local entries for now.'
           };
         }
       } else {
@@ -143,22 +161,24 @@ export function createStore() {
     }
 
     client.auth.onAuthStateChange((_event, session) => {
-      applySession(session);
+      void applySession(session);
     });
   }
 
   return {
-    getState: () => state,
-    subscribe(listener) {
+    getState: (): AppState => state,
+    subscribe(listener: StoreListener): () => void {
       listeners.add(listener);
-      return () => listeners.delete(listener);
+      return () => {
+        listeners.delete(listener);
+      };
     },
     initSupabaseAuth,
-    setView(view) {
+    setView(view: AppView): void {
       state.view = view;
       notify();
     },
-    setActiveDate(date) {
+    setActiveDate(date: string): void {
       const target = ensureDay(date);
       state.activeDate = date;
       state.calendarMonth = date.slice(0, 7);
@@ -167,34 +187,34 @@ export function createStore() {
       state.statusBanner = null;
       notify();
     },
-    setPageMode(mode) {
+    setPageMode(mode: PageMode): void {
       state.pageMode = mode === 'read' ? 'read' : 'edit';
       notify();
     },
-    setCalendarMonth(monthStr) {
+    setCalendarMonth(monthStr: string): void {
       state.calendarMonth = monthStr;
       notify();
     },
-    setStatusBanner(banner) {
+    setStatusBanner(banner: StatusBanner | null): void {
       state.statusBanner = banner;
       notify();
     },
-    setGeneratingPrompts(flag) {
+    setGeneratingPrompts(flag: boolean): void {
       state.isGeneratingPrompts = flag;
       notify();
     },
-    toggleFocusMode() {
+    toggleFocusMode(): void {
       state.focusMode = !state.focusMode;
       state.focusIndex = 0;
       notify();
     },
-    setFocusIndex(index) {
+    setFocusIndex(index: number): void {
       const currentDay = ensureDay(state.activeDate);
       const max = Math.max(0, (currentDay.prompts?.length || 1) - 1);
       state.focusIndex = Math.min(max, Math.max(0, index));
       notify();
     },
-    setQuestionPrefs(nextPrefs) {
+    setQuestionPrefs(nextPrefs: RawQuestionPrefs): void {
       state.questionPrefs = normaliseQuestionPrefs(nextPrefs);
       const currentDay = ensureDay(state.activeDate);
       const regenerated = buildOfflinePrompts(currentDay.signals, state.questionPrefs);
@@ -213,7 +233,7 @@ export function createStore() {
     getDay,
     ensureDay,
     updateDay,
-    resetDemoData() {
+    resetDemoData(): void {
       state.days = createInitialSampleDays();
       state.activeDate = TODAY_DATE;
       state.calendarMonth = '2026-11';

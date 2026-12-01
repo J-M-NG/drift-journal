@@ -1,19 +1,24 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-let cachedClient = null;
-
-export function getSupabaseConfig() {
-  const url = import.meta.env?.VITE_SUPABASE_URL || '';
-  const anonKey = import.meta.env?.VITE_SUPABASE_ANON_KEY || '';
-  return { url: url.trim(), anonKey: anonKey.trim() };
+export interface SupabaseConfig {
+  url: string;
+  anonKey: string;
 }
 
-export function isSupabaseConfigured() {
+let cachedClient: SupabaseClient | null = null;
+
+export function getSupabaseConfig(): SupabaseConfig {
+  const url = String(import.meta.env?.VITE_SUPABASE_URL || '').trim();
+  const anonKey = String(import.meta.env?.VITE_SUPABASE_ANON_KEY || '').trim();
+  return { url, anonKey };
+}
+
+export function isSupabaseConfigured(): boolean {
   const { url, anonKey } = getSupabaseConfig();
   return Boolean(url && anonKey);
 }
 
-export function getSupabaseClient() {
+export function getSupabaseClient(): SupabaseClient | null {
   if (!isSupabaseConfigured()) return null;
   if (!cachedClient) {
     const { url, anonKey } = getSupabaseConfig();
@@ -22,7 +27,7 @@ export function getSupabaseClient() {
   return cachedClient;
 }
 
-export async function signInWithMagicLink(email) {
+export async function signInWithMagicLink(email: string): Promise<void> {
   const client = getSupabaseClient();
   if (!client) throw new Error('Supabase is not configured in this environment.');
   const { error } = await client.auth.signInWithOtp({
@@ -32,7 +37,7 @@ export async function signInWithMagicLink(email) {
   if (error) throw error;
 }
 
-export async function signOutSupabase() {
+export async function signOutSupabase(): Promise<void> {
   const client = getSupabaseClient();
   if (!client) return;
   const { error } = await client.auth.signOut();

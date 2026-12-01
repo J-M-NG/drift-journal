@@ -1,11 +1,31 @@
-import { buildOfflinePrompts } from '../src/services/prompts.js';
-import { normaliseSignals } from '../src/services/signals.js';
+import { buildOfflinePrompts } from '../src/services/prompts';
+import { normaliseSignals } from '../src/services/signals';
+import type {
+  ApiRequest,
+  ApiResponse,
+  RawGoogleSignals,
+  RawHealthSignals,
+  RawSpotifySignals
+} from '../src/types';
+
+export interface SignalsRequestBody {
+  date?: unknown;
+  google?: RawGoogleSignals;
+  spotify?: RawSpotifySignals;
+  health?: RawHealthSignals;
+  sleepHours?: number | string | null;
+  steps?: number | string | null;
+  workout?: string | null;
+}
 
 /**
  * Phase 2 ingestion endpoint (e.g. Apple Health via iOS Shortcuts).
  * Expects Authorization: Bearer <DRIFT_SYNC_TOKEN> when DRIFT_SYNC_TOKEN is set.
  */
-export default async function handler(req, res) {
+export default async function handler(
+  req: ApiRequest<SignalsRequestBody>,
+  res: ApiResponse
+): Promise<unknown> {
   if (req.method && req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -18,7 +38,7 @@ export default async function handler(req, res) {
     }
   }
 
-  const body = req.body || {};
+  const body: SignalsRequestBody = req.body || {};
   const today = new Date().toISOString().slice(0, 10);
   const date = typeof body.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.date) ? body.date : today;
 

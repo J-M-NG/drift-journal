@@ -1,9 +1,20 @@
-import { escapeHtml, formatDayHeading } from '../utils/dates.js';
+import type { DriftStore, JournalEntry, PhotoAttachment } from '../types';
+import { escapeHtml, formatDayHeading } from '../utils/dates';
+
+export interface PastDaysViewOptions {
+  openPhotoLightbox: (day: JournalEntry) => void;
+}
+
+type EntryWithPhoto = JournalEntry & { photo: PhotoAttachment };
 
 let activeFilterQuery = '';
 let activeFilterTag = '';
 
-export function renderPastDaysView(container, store, { openPhotoLightbox }) {
+export function renderPastDaysView(
+  container: HTMLElement,
+  store: DriftStore,
+  { openPhotoLightbox }: PastDaysViewOptions
+): void {
   const state = store.getState();
   const allLogged = [...state.days]
     .filter((d) => d.savedAt || d.mood || d.note || d.photo)
@@ -23,7 +34,7 @@ export function renderPastDaysView(container, store, { openPhotoLightbox }) {
   }
 
   const allTags = [...new Set(allLogged.flatMap((d) => [...(d.mood ? [d.mood] : []), ...(d.eveningTags || [])]))];
-  const withPhotos = allLogged.filter((d) => Boolean(d.photo));
+  const withPhotos = allLogged.filter((d): d is EntryWithPhoto => Boolean(d.photo));
   const memoryPick = allLogged.length > 1 ? allLogged[allLogged.length - 1] : null;
 
   const q = activeFilterQuery.trim().toLowerCase();
@@ -154,36 +165,38 @@ export function renderPastDaysView(container, store, { openPhotoLightbox }) {
     </div>
   `;
 
-  const searchInput = container.querySelector('#past-search');
+  const searchInput = container.querySelector<HTMLInputElement>('#past-search');
   searchInput?.addEventListener('input', () => {
     activeFilterQuery = searchInput.value;
     const pos = searchInput.selectionStart;
     renderPastDaysView(container, store, { openPhotoLightbox });
-    const nextInput = container.querySelector('#past-search');
+    const nextInput = container.querySelector<HTMLInputElement>('#past-search');
     if (nextInput) {
       nextInput.focus();
       if (typeof pos === 'number') nextInput.setSelectionRange(pos, pos);
     }
   });
 
-  container.querySelectorAll('[data-filter-tag]').forEach((btn) => {
+  container.querySelectorAll<HTMLButtonElement>('[data-filter-tag]').forEach((btn) => {
     btn.addEventListener('click', () => {
       activeFilterTag = btn.getAttribute('data-filter-tag') || '';
       renderPastDaysView(container, store, { openPhotoLightbox });
     });
   });
 
-  container.querySelectorAll('[data-open-entry]').forEach((btn) => {
+  container.querySelectorAll<HTMLButtonElement>('[data-open-entry]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const date = btn.getAttribute('data-open-entry');
+      if (!date) return;
       store.setActiveDate(date);
       store.setView('today');
     });
   });
 
-  container.querySelectorAll('[data-past-photo]').forEach((btn) => {
+  container.querySelectorAll<HTMLButtonElement>('[data-past-photo]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const date = btn.getAttribute('data-past-photo');
+      if (!date) return;
       const entry = store.getDay(date);
       if (entry?.photo) {
         openPhotoLightbox(entry);

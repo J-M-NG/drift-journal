@@ -1,11 +1,42 @@
-import { buildOfflinePrompts, normaliseQuestionPrefs } from '../src/services/prompts.js';
-import { normaliseSignals } from '../src/services/signals.js';
+import { buildOfflinePrompts, normaliseQuestionPrefs } from '../src/services/prompts';
+import { normaliseSignals } from '../src/services/signals';
+import type {
+  ApiRequest,
+  ApiResponse,
+  PromptItem,
+  QuestionPrefs,
+  RawQuestionPrefs,
+  RawSignalInput,
+  SignalSnapshot
+} from '../src/types';
+
+export interface PromptsRequestBody {
+  signals?: RawSignalInput;
+  preferences?: RawQuestionPrefs;
+}
+
+interface GeminiCandidatePart {
+  text?: string;
+}
+
+interface GeminiResponsePayload {
+  candidates?: Array<{
+    content?: {
+      parts?: GeminiCandidatePart[];
+    };
+  }>;
+}
+
+interface ParsedGeminiPrompts {
+  daySnapshot?: unknown;
+  prompts?: PromptItem[];
+}
 
 const DEFAULT_MODEL = 'gemini-2.5-flash-lite';
 const MAX_PAYLOAD_CHARS = 16_000;
 const REQUEST_TIMEOUT_MS = 8_000;
 
-function buildSystemPrompt(prefs) {
+function buildSystemPrompt(prefs: QuestionPrefs): string {
   return [
     'You write calm, low-effort daily journal check-ins in British English.',
     'Never use emojis or em dashes. Keep 24-hour times.',
@@ -15,9 +46,10 @@ function buildSystemPrompt(prefs) {
   ].join(' ');
 }
 
-function sanitiseSignalsForApi(signals) {
-  const clampStr = (s, max = 80) => String(s || '').trim().slice(0, max);
-  const clampList = (arr) => (Array.isArray(arr) ? arr.slice(0, 6).map((x) => clampStr(x)) : []);
+function sanitiseSignalsForApi(signals: SignalSnapshot): SignalSnapshot {
+  const clampStr = (s: unknown, max = 80): string => String(s || '').trim().slice(0, max);
+  const clampList = (arr: unknown): string[] =>
+    Array.isArray(arr) ? arr.slice(0, 6).map((x) => clampStr(x)) : [];
   return {
     date: clampStr(signals.date, 10),
     google: {
@@ -39,7 +71,10 @@ function sanitiseSignalsForApi(signals) {
   };
 }
 
-export default async function handler(req, res) {
+export default async function handler(
+  req: ApiRequest<PromptsRequestBody>,
+  res: ApiResponse
+): Promise<unknown> {
   if (req.method && req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -85,13 +120,13 @@ export default async function handler(req, res) {
       return res.status(200).json(buildOfflinePrompts(signals, prefs));
     }
 
-    const payload = await response.json();
+    const payload = (await response.json()) as GeminiResponsePayload;
     const text = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!text) {
       return res.status(200).json(buildOfflinePrompts(signals, prefs));
     }
 
-    const parsed = JSON.parse(text);
+    const parsed = JSON.parse(text) as ParsedGeminiPrompts;
     if (!parsed?.daySnapshot || !Array.isArray(parsed?.prompts) || parsed.prompts.length === 0) {
       return res.status(200).json(buildOfflinePrompts(signals, prefs));
     }

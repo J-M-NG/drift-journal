@@ -1,9 +1,11 @@
+import type { RawSignalInput, SignalMoment, SignalSnapshot } from '../types';
+
 /**
  * Provider-agnostic daily signal snapshot schema and helpers.
  * Phase 1 uses mock/editable snapshots; Phase 2 plugs in live OAuth/sync adapters.
  */
 
-export function createEmptySignals(date) {
+export function createEmptySignals(date: string): SignalSnapshot {
   return {
     date,
     google: {
@@ -25,7 +27,10 @@ export function createEmptySignals(date) {
   };
 }
 
-export function normaliseSignals(raw, fallbackDate = '2026-11-26') {
+export function normaliseSignals(
+  raw?: RawSignalInput | null,
+  fallbackDate = '2026-11-26'
+): SignalSnapshot {
   const base = createEmptySignals(raw?.date || fallbackDate);
   const google = raw?.google || {};
   const spotify = raw?.spotify || {};
@@ -52,12 +57,13 @@ export function normaliseSignals(raw, fallbackDate = '2026-11-26') {
   };
 }
 
-export function describeSignalsPlainly(signals) {
+export function describeSignalsPlainly(signals?: RawSignalInput | null): string {
   const s = normaliseSignals(signals);
-  const parts = [];
+  const parts: string[] = [];
 
   if (s.google.meetingsCount > 0) {
-    const meetingLabel = s.google.meetingsCount === 1 ? '1 meeting' : `${s.google.meetingsCount} meetings`;
+    const meetingLabel =
+      s.google.meetingsCount === 1 ? '1 meeting' : `${s.google.meetingsCount} meetings`;
     parts.push(`${meetingLabel} (${s.google.meetingHours}h)`);
   } else {
     parts.push('a meeting-free calendar');
@@ -80,12 +86,13 @@ export function describeSignalsPlainly(signals) {
   return parts.join(', ');
 }
 
-export function listSignalBullets(signals) {
+export function listSignalBullets(signals?: RawSignalInput | null): string[] {
   const s = normaliseSignals(signals);
-  const bullets = [];
+  const bullets: string[] = [];
 
   if (s.google.meetingsCount > 0) {
-    const meetingLabel = s.google.meetingsCount === 1 ? '1 meeting' : `${s.google.meetingsCount} meetings`;
+    const meetingLabel =
+      s.google.meetingsCount === 1 ? '1 meeting' : `${s.google.meetingsCount} meetings`;
     bullets.push(`${meetingLabel} (${s.google.meetingHours}h)`);
   } else {
     bullets.push('Meeting-free calendar');
@@ -111,16 +118,17 @@ export function listSignalBullets(signals) {
   return bullets;
 }
 
-export function listSignalMoments(signals) {
+export function listSignalMoments(signals?: RawSignalInput | null): SignalMoment[] {
   const s = normaliseSignals(signals);
-  const moments = [];
+  const moments: SignalMoment[] = [];
 
   if (s.health.sleepHours > 0) {
     moments.push({ kind: 'sleep', label: `${s.health.sleepHours}h sleep` });
   }
 
   if (s.google.meetingsCount > 0) {
-    const meetingLabel = s.google.meetingsCount === 1 ? '1 meeting' : `${s.google.meetingsCount} meetings`;
+    const meetingLabel =
+      s.google.meetingsCount === 1 ? '1 meeting' : `${s.google.meetingsCount} meetings`;
     moments.push({ kind: 'calendar', label: `${meetingLabel} (${s.google.meetingHours}h)` });
   } else {
     moments.push({ kind: 'calendar', label: 'No meetings' });
@@ -138,13 +146,16 @@ export function listSignalMoments(signals) {
   }
 
   if (s.spotify.listeningMinutes > 0) {
-    moments.push({ kind: 'music', label: `${s.spotify.listeningMinutes} min ${s.spotify.topVibe}` });
+    moments.push({
+      kind: 'music',
+      label: `${s.spotify.listeningMinutes} min ${s.spotify.topVibe}`
+    });
   }
 
   return moments;
 }
 
-function toStringList(value) {
+function toStringList(value: string[] | string | null | undefined): string[] {
   if (Array.isArray(value)) {
     return value.map((item) => String(item).trim()).filter(Boolean);
   }
@@ -157,7 +168,7 @@ function toStringList(value) {
   return [];
 }
 
-function clampNumber(value, min, max, fallback) {
+function clampNumber(value: number, min: number, max: number, fallback: number): number {
   if (Number.isNaN(value)) return fallback;
   return Math.min(max, Math.max(min, value));
 }

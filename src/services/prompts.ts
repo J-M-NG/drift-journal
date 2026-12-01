@@ -1,6 +1,16 @@
-import { normaliseSignals } from './signals.js';
+import { normaliseSignals } from './signals';
+import type {
+  GeneratedPrompts,
+  PromptItem,
+  PromptSource,
+  QuestionPrefs,
+  QuestionTypeCatalogItem,
+  QuestionTypeId,
+  RawQuestionPrefs,
+  RawSignalInput
+} from '../types';
 
-export const QUESTION_TYPE_CATALOG = [
+export const QUESTION_TYPE_CATALOG: QuestionTypeCatalogItem[] = [
   { id: 'energy', label: 'Energy & mood' },
   { id: 'pace', label: 'Pace & focus' },
   { id: 'highlights', label: 'Highlights & wins' },
@@ -11,16 +21,20 @@ export const QUESTION_TYPE_CATALOG = [
   { id: 'tomorrow', label: 'Tomorrow intention' }
 ];
 
-export const DEFAULT_QUESTION_PREFS = {
+export const DEFAULT_QUESTION_PREFS: QuestionPrefs = {
   questionCount: 3,
   questionTypes: ['energy', 'pace', 'highlights']
 };
 
-export function normaliseQuestionPrefs(raw) {
-  const count = Math.min(8, Math.max(1, Number(raw?.questionCount) || DEFAULT_QUESTION_PREFS.questionCount));
-  const validIds = new Set(QUESTION_TYPE_CATALOG.map((t) => t.id));
-  const types = Array.isArray(raw?.questionTypes)
-    ? raw.questionTypes.filter((id) => validIds.has(id))
+export function normaliseQuestionPrefs(raw?: RawQuestionPrefs | null): QuestionPrefs {
+  const count = Math.min(
+    8,
+    Math.max(1, Number(raw?.questionCount) || DEFAULT_QUESTION_PREFS.questionCount)
+  );
+  const validIds = new Set<string>(QUESTION_TYPE_CATALOG.map((t) => t.id));
+  const isQuestionTypeId = (id: string): id is QuestionTypeId => validIds.has(id);
+  const types: QuestionTypeId[] = Array.isArray(raw?.questionTypes)
+    ? raw.questionTypes.filter(isQuestionTypeId)
     : [];
   return {
     questionCount: count,
@@ -32,10 +46,13 @@ export function normaliseQuestionPrefs(raw) {
  * Deterministic offline prompt generator so Demo Mode always works
  * with zero API key and zero login.
  */
-export function buildOfflinePrompts(rawSignals, rawPrefs = DEFAULT_QUESTION_PREFS) {
+export function buildOfflinePrompts(
+  rawSignals?: RawSignalInput | null,
+  rawPrefs: RawQuestionPrefs | null = DEFAULT_QUESTION_PREFS
+): GeneratedPrompts {
   const s = normaliseSignals(rawSignals);
   const prefs = normaliseQuestionPrefs(rawPrefs);
-  const summaryParts = [];
+  const summaryParts: string[] = [];
 
   if (s.health.sleepHours < 6.5) {
     summaryParts.push(`You started on ${s.health.sleepHours}h of sleep`);
@@ -79,7 +96,7 @@ export function buildOfflinePrompts(rawSignals, rawPrefs = DEFAULT_QUESTION_PREF
       : ['Unrushed', 'Focused', 'Scattered', 'Restorative'];
 
   const eventAnchor = s.google.bookings[0] || s.google.events[0] || '';
-  const highlightsPrompt = eventAnchor
+  const highlightsPrompt: PromptItem = eventAnchor
     ? {
         id: 'highlights',
         question: `How did ${eventAnchor} go?`,
@@ -93,12 +110,14 @@ export function buildOfflinePrompts(rawSignals, rawPrefs = DEFAULT_QUESTION_PREF
         options: [
           s.health.workout || 'Moved my body',
           s.health.steps >= 7000 ? 'Got outside for a walk' : 'Took a proper break',
-          s.spotify.listeningMinutes > 0 ? `${capFirst(s.spotify.topVibe)} soundtrack helped` : 'Quiet background',
+          s.spotify.listeningMinutes > 0
+            ? `${capFirst(s.spotify.topVibe)} soundtrack helped`
+            : 'Quiet background',
           'Finished on time'
         ]
       };
 
-  const pool = {
+  const pool: Record<QuestionTypeId, PromptItem> = {
     energy: {
       id: 'energy',
       question: energyQuestion,
@@ -144,7 +163,7 @@ export function buildOfflinePrompts(rawSignals, rawPrefs = DEFAULT_QUESTION_PREF
     }
   };
 
-  const orderedIds = [
+  const orderedIds: QuestionTypeId[] = [
     ...prefs.questionTypes,
     ...QUESTION_TYPE_CATALOG.map((t) => t.id).filter((id) => !prefs.questionTypes.includes(id))
   ];
@@ -161,7 +180,10 @@ export function buildOfflinePrompts(rawSignals, rawPrefs = DEFAULT_QUESTION_PREF
  * Calls POST /api/prompts and falls back cleanly to deterministic prompts
  * when offline, static-hosted, or when no GEMINI_API_KEY is configured.
  */
-export async function generatePromptsForSignals(signals, preferences = DEFAULT_QUESTION_PREFS) {
+export async function generatePromptsForSignals(
+  signals?: RawSignalInput | null,
+  preferences: RawQuestionPrefs | null = DEFAULT_QUESTION_PREFS
+): Promise<GeneratedPrompts> {
   const normalised = normaliseSignals(signals);
   const prefs = normaliseQuestionPrefs(preferences);
   try {
@@ -175,23 +197,38 @@ export async function generatePromptsForSignals(signals, preferences = DEFAULT_Q
       return buildOfflinePrompts(normalised, prefs);
     }
 
-    const data = await response.json();
-    if (!data || !data.daySnapshot || !Array.isArray(data.prompts) || data.prompts.length === 0) {
+    const data: unknown = await response.json();
+    if (
+      !data ||
+      typeof data !== 'object' ||
+      !('daySnapshot' in data) ||
+      !data.daySnapshot ||
+      !('prompts' in data) ||
+      !Array.isArray(data.prompts) ||
+      data.prompts.length === 0
+    ) {
       return buildOfflinePrompts(normalised, prefs);
     }
 
+    const payload = data as {
+      source?: PromptSource;
+      model?: string | null;
+      daySnapshot: unknown;
+      prompts: PromptItem[];
+    };
+
     return {
-      source: data.source || 'offline',
-      model: data.model || null,
-      daySnapshot: String(data.daySnapshot),
-      prompts: data.prompts.slice(0, prefs.questionCount)
+      source: payload.source || 'offline',
+      model: payload.model || null,
+      daySnapshot: String(payload.daySnapshot),
+      prompts: payload.prompts.slice(0, prefs.questionCount)
     };
   } catch {
     return buildOfflinePrompts(normalised, prefs);
   }
 }
 
-function capFirst(str) {
+function capFirst(str: string): string {
   if (!str) return '';
   return str.charAt(0).toUpperCase() + str.slice(1);
 }

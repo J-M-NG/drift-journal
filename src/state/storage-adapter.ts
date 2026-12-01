@@ -1,24 +1,60 @@
-import { getSupabaseClient } from '../services/supabase.js';
+import { createEmptySignals } from '../services/signals';
+import { getSupabaseClient } from '../services/supabase';
+import type {
+  DemoStoragePayload,
+  JournalEntry,
+  PhotoAttachment,
+  PromptItem,
+  PromptSource,
+  RemoteStorageAdapter,
+  SignalSnapshot
+} from '../types';
 
 const DEMO_STORAGE_KEY = 'drift.demo.v1';
 const PHOTO_BUCKET = 'drift-photos';
 
-export const DemoStorageAdapter = {
-  mode: 'demo',
+interface SupabaseEntryRow {
+  user_id: string;
+  entry_date: string;
+  signals: SignalSnapshot | null;
+  day_snapshot: string | null;
+  prompts: PromptItem[] | null;
+  prompt_source: PromptSource | null;
+  mood: string | null;
+  answers: Record<string, string[]> | null;
+  evening_tags: string[] | null;
+  note: string | null;
+  ping_time: string | null;
+  photo_path: string | null;
+  photo_caption: string | null;
+  photo_captured_at: string | null;
+  saved_at: string | null;
+}
 
-  load() {
+function isDemoStoragePayload(value: unknown): value is DemoStoragePayload {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    Array.isArray((value as { days?: unknown }).days)
+  );
+}
+
+export const DemoStorageAdapter = {
+  mode: 'demo' as const,
+
+  load(): DemoStoragePayload | null {
     try {
       const raw = window.localStorage.getItem(DEMO_STORAGE_KEY);
       if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      if (!parsed || !Array.isArray(parsed.days)) return null;
+      const parsed: unknown = JSON.parse(raw);
+      if (!isDemoStoragePayload(parsed)) return null;
       return parsed;
     } catch {
       return null;
     }
   },
 
-  save(payload) {
+  save(payload: DemoStoragePayload): void {
     try {
       window.localStorage.setItem(
         DEMO_STORAGE_KEY,
@@ -34,13 +70,13 @@ export const DemoStorageAdapter = {
   }
 };
 
-export function createSupabaseStorageAdapter(userId) {
+export function createSupabaseStorageAdapter(userId: string): RemoteStorageAdapter {
   const client = getSupabaseClient();
 
   return {
     mode: 'supabase',
 
-    async loadDays() {
+    async loadDays(): Promise<JournalEntry[]> {
       if (!client) return [];
       const { data, error } = await client
         .from('entries')
@@ -50,9 +86,10 @@ export function createSupabaseStorageAdapter(userId) {
 
       if (error) throw error;
 
+      const rows = (data ?? []) as SupabaseEntryRow[];
       const mapped = await Promise.all(
-        (data || []).map(async (row) => {
-          let photo = null;
+        rows.map(async (row): Promise<JournalEntry> => {
+          let photo: PhotoAttachment | null = null;
           if (row.photo_path) {
             const { data: signed } = await client.storage
               .from(PHOTO_BUCKET)
@@ -69,7 +106,7 @@ export function createSupabaseStorageAdapter(userId) {
 
           return {
             date: row.entry_date,
-            signals: row.signals || {},
+            signals: row.signals || createEmptySignals(row.entry_date),
             daySnapshot: row.day_snapshot || '',
             prompts: row.prompts || [],
             promptSource: row.prompt_source || 'offline',
@@ -87,10 +124,10 @@ export function createSupabaseStorageAdapter(userId) {
       return mapped;
     },
 
-    async saveDay(day) {
+    async saveDay(day: JournalEntry): Promise<JournalEntry> {
       if (!client) return day;
 
-      let photoPath = day.photo?.storagePath || null;
+      let photoPath: string | null = day.photo?.storagePath || null;
 
       if (day.photo?.dataUrl && day.photo.dataUrl.startsWith('data:image/')) {
         const blob = await dataUrlToBlob(day.photo.dataUrl);
@@ -105,10 +142,10 @@ export function createSupabaseStorageAdapter(userId) {
         photoPath = null;
       }
 
-      const row = {
+      const row: SupabaseEntryRow = {
         user_id: userId,
         entry_date: day.date,
-        signals: day.signals || {},
+        signals: day.signals || createEmptySignals(day.date),
         day_snapshot: day.daySnapshot || '',
         prompts: day.prompts || [],
         prompt_source: day.promptSource || 'offline',
@@ -133,7 +170,7 @@ export function createSupabaseStorageAdapter(userId) {
   };
 }
 
-async function dataUrlToBlob(dataUrl) {
+async function dataUrlToBlob(dataUrl: string): Promise<Blob> {
   const response = await fetch(dataUrl);
   return response.blob();
 }

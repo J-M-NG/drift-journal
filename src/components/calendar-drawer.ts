@@ -1,11 +1,12 @@
-import { TODAY_DATE } from '../data/sample-days.js';
-import { buildMonthGrid, escapeHtml, formatLongDate, formatMonthTitle, shiftMonth } from '../utils/dates.js';
+import { TODAY_DATE } from '../data/sample-days';
+import type { DriftStore, JournalEntry } from '../types';
+import { buildMonthGrid, escapeHtml, formatLongDate, formatMonthTitle, shiftMonth } from '../utils/dates';
 
-export function renderCalendarDrawer(container, store) {
+export function renderCalendarDrawer(container: HTMLElement, store: DriftStore): void {
   const state = store.getState();
   const monthStr = state.calendarMonth || TODAY_DATE.slice(0, 7);
   const cells = buildMonthGrid(monthStr);
-  const dayMap = new Map(state.days.map((d) => [d.date, d]));
+  const dayMap = new Map<string, JournalEntry>(state.days.map((d) => [d.date, d]));
   const selectedDay = dayMap.get(state.activeDate) || null;
 
   container.innerHTML = `
@@ -74,22 +75,24 @@ export function renderCalendarDrawer(container, store) {
     </div>
   `;
 
-  container.querySelector('[data-cal-prev]')?.addEventListener('click', () => {
+  container.querySelector<HTMLButtonElement>('[data-cal-prev]')?.addEventListener('click', () => {
     store.setCalendarMonth(shiftMonth(monthStr, -1));
   });
 
-  container.querySelector('[data-cal-next]')?.addEventListener('click', () => {
+  container.querySelector<HTMLButtonElement>('[data-cal-next]')?.addEventListener('click', () => {
     store.setCalendarMonth(shiftMonth(monthStr, 1));
   });
 
-  const dayButtons = Array.from(container.querySelectorAll('[data-cal-date]'));
+  const dayButtons = Array.from(container.querySelectorAll<HTMLButtonElement>('[data-cal-date]'));
   dayButtons.forEach((btn, idx) => {
     btn.addEventListener('click', () => {
       const date = btn.getAttribute('data-cal-date');
-      store.setActiveDate(date);
+      if (date) {
+        store.setActiveDate(date);
+      }
     });
 
-    btn.addEventListener('keydown', (event) => {
+    btn.addEventListener('keydown', (event: KeyboardEvent) => {
       let nextIdx = -1;
       if (event.key === 'ArrowRight') nextIdx = idx + 1;
       if (event.key === 'ArrowLeft') nextIdx = idx - 1;
@@ -102,13 +105,16 @@ export function renderCalendarDrawer(container, store) {
     });
   });
 
-  container.querySelector('[data-cal-open-day]')?.addEventListener('click', () => {
+  container.querySelector<HTMLButtonElement>('[data-cal-open-day]')?.addEventListener('click', () => {
     store.setView('today');
-    document.getElementById('calendar-dialog')?.close();
+    const dialog = document.getElementById('calendar-dialog');
+    if (dialog instanceof HTMLDialogElement) {
+      dialog.close();
+    }
   });
 }
 
-function renderPreview(date, entry) {
+function renderPreview(date: string, entry: JournalEntry | null): string {
   const formatted = formatLongDate(date);
   if (!entry || (!entry.savedAt && !entry.mood && !entry.note && !entry.photo)) {
     return `

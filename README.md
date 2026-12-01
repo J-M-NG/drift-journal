@@ -16,13 +16,13 @@ Drift turns passive daily signals (calendar meetings, bookings, movement, sleep,
 ## Architecture
 
 ```text
-Passive signals (Google, Spotify, Health — mock in Phase 1, live adapters in Phase 2)
+Passive signals (Google, Spotify, Health: mock in Phase 1, live adapters in Phase 2)
         │
         ▼
   POST /api/prompts  ──► Gemini Flash-Lite (with 8s timeout + deterministic offline fallback)
         │
         ▼
-  Today / Focus Mode UI  ──► Autosave via storage-adapter.js
+  Today / Focus Mode UI  ──► Autosave via storage-adapter.ts
                                 ├── Demo Mode: localStorage
                                 ├── Cloud Sync: Supabase Postgres + private Storage bucket
                                 └── Portability: Export Markdown (.md with YAML frontmatter)
@@ -38,6 +38,7 @@ npm run dev
 | Command | Purpose |
 |---|---|
 | `npm run dev` | Start Vite dev server with local `/api/prompts` middleware |
+| `npm run typecheck` | Run TypeScript type checks without emitting files |
 | `npm test` | Run Vitest unit tests |
 | `npm run build` | Build production bundle into `dist/` |
 
@@ -61,7 +62,8 @@ All environment variables are optional (Demo Mode works out of the box):
 
 - Phase 1 (current): Demo Mode, Focus mode, configurable questions, Supabase sync, Markdown export, iPhone PWA.
 - Phase 2: Live Google Calendar/Gmail, Spotify, and Apple Health Shortcuts adapters, plus daily random-interval Web Push pings.
+- Future (if needed): Evaluate a Rust backend (for example an Axum server for scheduled background sync or a Tauri app for local-first Obsidian vault writes) if serverless API routes are outgrown.
 
 ## Licence
 
-MIT — see [LICENSE](LICENSE).
+MIT: see [LICENSE](LICENSE).

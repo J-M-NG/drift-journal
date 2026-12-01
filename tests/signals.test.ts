@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createEmptySignals, describeSignalsPlainly, normaliseSignals } from '../src/services/signals.js';
+import { createEmptySignals, describeSignalsPlainly, normaliseSignals } from '../src/services/signals';
 
 describe('signal snapshot schema', () => {
   it('creates empty signals with sensible defaults', () => {
