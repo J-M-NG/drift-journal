@@ -129,7 +129,7 @@ export function PastDaysView({ state, store, onOpenLightbox }: PastDaysViewProps
                   <h2 class="drift-stream__title">{formatDayHeading(entry.date)}</h2>
                   <div class="jm-cluster">
                     {entry.photo && (
-                      <span class="jm-tag">Photo {entry.photo.capturedAt}</span>
+                      <span class="jm-secondary-text jm-num">Photo {entry.photo.capturedAt}</span>
                     )}
                     <button
                       type="button"

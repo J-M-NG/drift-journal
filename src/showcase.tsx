@@ -123,11 +123,11 @@ function ShowcaseApp() {
       <main id="main" class="jm-container jm-container--wide">
         <div class="jm-stack jm-stack--loose drift-showcase">
           <section class="drift-showcase__hero jm-stack">
-            <div class="jm-cluster">
-              <span class="jm-tag">Personal project</span>
-              <span class="jm-tag">Preact + TypeScript</span>
-              <span class="jm-tag">ui-kit</span>
-            </div>
+            <ul class="jm-meta" aria-label="Project metadata">
+              <li>Personal project</li>
+              <li>Preact + TypeScript</li>
+              <li>ui-kit</li>
+            </ul>
             <h1 class="drift-showcase__title">A calm daily journal for people who rarely finish journals.</h1>
             <p class="drift-showcase__lead">
               Drift replaces the blank page with passive signals from your day, tap-first prompts, a private random-interval photo moment, and semantic recall across past entries. Everything below runs live in browser Demo Mode with zero sign-in.

@@ -97,7 +97,7 @@ export function AskView({ state, store }: AskViewProps) {
           <article class="jm-panel jm-stack" aria-live="polite">
             <div class="jm-panel__header">
               <h2 class="jm-panel__title">{result.query}</h2>
-              <span class="jm-tag">{result.source === 'gemini' ? 'Memory AI' : 'Local recall'}</span>
+              <span class="jm-secondary-text">{result.source === 'gemini' ? 'Memory AI' : 'Local recall'}</span>
             </div>
             <div class="jm-panel__body jm-stack">
               <p style={{ whiteSpace: 'pre-line', margin: 0 }}>{result.answer}</p>
