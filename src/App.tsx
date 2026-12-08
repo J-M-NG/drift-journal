@@ -117,24 +117,30 @@ export function App({ store }: AppProps) {
     return (
       <div class="jm-page">
         <main id="main" class="jm-container">
-          <div class="jm-stack drift-notebook" style={{ maxWidth: '24rem', paddingTop: '4rem' }}>
+          <div class="jm-stack drift-notebook drift-lock-screen">
             <h1>Drift is locked</h1>
             <p class="jm-secondary-text">Enter your PIN to open your journal.</p>
             <form class="jm-stack" onSubmit={handleUnlock}>
-              <div class="jm-field">
+              <div class={`jm-field ${pinError ? 'jm-field--error' : ''}`}>
                 <label class="jm-label" for="pin-unlock">PIN</label>
+                {pinError && (
+                  <p class="jm-error-message" id="pin-unlock-error" role="alert">
+                    {pinError}
+                  </p>
+                )}
                 <input
-                  class="jm-input"
+                  class={`jm-input ${pinError ? 'jm-input--error' : ''}`}
                   id="pin-unlock"
                   type="password"
                   inputMode="numeric"
                   maxLength={6}
                   autoFocus
+                  aria-invalid={pinError ? 'true' : undefined}
+                  aria-describedby={pinError ? 'pin-unlock-error' : undefined}
                   value={pinAttempt}
                   onInput={(e) => setPinAttempt((e.target as HTMLInputElement).value)}
                 />
               </div>
-              {pinError && <p class="jm-error-message">{pinError}</p>}
               <div>
                 <button type="submit" class="jm-button">Unlock</button>
               </div>

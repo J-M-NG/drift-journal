@@ -69,7 +69,7 @@ export function CalendarDrawer({ open, state, store, onClose }: CalendarDrawerPr
             <div class="jm-calendar__nav">
               <button
                 type="button"
-                class="jm-button jm-button--secondary"
+                class="jm-button jm-button--ghost drift-icon-btn"
                 aria-label="Previous month"
                 onClick={() => store.setCalendarMonth(shiftMonth(state.calendarMonth, -1))}
               >
@@ -77,7 +77,7 @@ export function CalendarDrawer({ open, state, store, onClose }: CalendarDrawerPr
               </button>
               <button
                 type="button"
-                class="jm-button jm-button--secondary"
+                class="jm-button jm-button--ghost"
                 onClick={() => {
                   store.setCalendarMonth(TODAY_DATE.slice(0, 7));
                   store.setActiveDate(TODAY_DATE);
@@ -87,7 +87,7 @@ export function CalendarDrawer({ open, state, store, onClose }: CalendarDrawerPr
               </button>
               <button
                 type="button"
-                class="jm-button jm-button--secondary"
+                class="jm-button jm-button--ghost drift-icon-btn"
                 aria-label="Next month"
                 onClick={() => store.setCalendarMonth(shiftMonth(state.calendarMonth, 1))}
               >

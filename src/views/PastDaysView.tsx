@@ -20,7 +20,7 @@ export function PastDaysView({ state, store, onOpenLightbox }: PastDaysViewProps
     return (
       <div class="jm-stack drift-notebook">
         <h1>Past days</h1>
-        <div class="jm-panel jm-empty">
+        <div class="jm-section jm-empty">
           <p class="jm-empty__title">No saved days yet</p>
           <p class="jm-secondary-text">Finish a page from Today to see your stream here.</p>
         </div>
@@ -60,8 +60,13 @@ export function PastDaysView({ state, store, onOpenLightbox }: PastDaysViewProps
       </header>
 
       {withPhotos.length > 0 && (
-        <section class="jm-stack jm-stack--tight" aria-label="Photo contact sheet">
-          <h2 class="jm-label">Contact sheet ({withPhotos.length})</h2>
+        <section class="jm-section jm-stack" aria-label="Photo contact sheet">
+          <div class="drift-section-head">
+            <h2>Contact sheet</h2>
+            <span class="jm-secondary-text jm-num">
+              {withPhotos.length} {withPhotos.length === 1 ? 'photo' : 'photos'}
+            </span>
+          </div>
           <div class="drift-contact-sheet">
             {withPhotos.map((d) => (
               <button
@@ -79,7 +84,7 @@ export function PastDaysView({ state, store, onOpenLightbox }: PastDaysViewProps
         </section>
       )}
 
-      <section class="jm-stack jm-stack--tight" aria-label="Filter entries">
+      <section class="jm-section jm-stack" aria-label="Filter entries">
         <div class="jm-field">
           <label class="jm-label" for="past-search">Search entries</label>
           <input
@@ -93,10 +98,10 @@ export function PastDaysView({ state, store, onOpenLightbox }: PastDaysViewProps
         </div>
 
         {allTags.length > 0 && (
-          <div class="jm-chip-group" role="group" aria-label="Filter by tag">
+          <div class="jm-tabs__list drift-filter-bar" role="group" aria-label="Filter by mood or tag">
             <button
               type="button"
-              class="jm-chip"
+              class="jm-tabs__tab"
               aria-pressed={activeTag === '' ? 'true' : 'false'}
               onClick={() => setActiveTag('')}
             >
@@ -106,7 +111,7 @@ export function PastDaysView({ state, store, onOpenLightbox }: PastDaysViewProps
               <button
                 key={tag}
                 type="button"
-                class="jm-chip"
+                class="jm-tabs__tab"
                 aria-pressed={activeTag === tag ? 'true' : 'false'}
                 onClick={() => setActiveTag((curr) => (curr === tag ? '' : tag))}
               >
@@ -117,52 +122,55 @@ export function PastDaysView({ state, store, onOpenLightbox }: PastDaysViewProps
         )}
       </section>
 
-      <div class="drift-stream">
+      <section class="jm-section" aria-label="Journal entries">
         {entries.length === 0 ? (
           <p class="jm-secondary-text">No entries match your filter.</p>
         ) : (
-          entries.map((entry) => {
-            const tags = [...(entry.mood ? [entry.mood] : []), ...(entry.eveningTags || [])];
-            return (
-              <article key={entry.date} class="drift-stream__entry jm-stack jm-stack--tight">
-                <div class="drift-stream__head">
-                  <h2 class="drift-stream__title">{formatDayHeading(entry.date)}</h2>
-                  <div class="jm-cluster">
-                    {entry.photo && (
-                      <span class="jm-secondary-text jm-num">Photo {entry.photo.capturedAt}</span>
+          <ul class="jm-list">
+            {entries.map((entry) => {
+              const metaItems = [
+                ...(entry.mood ? [entry.mood] : []),
+                ...(entry.eveningTags || []),
+                ...(entry.photo ? [`Photo ${entry.photo.capturedAt}`] : [])
+              ];
+              return (
+                <li key={entry.date}>
+                  <article class="jm-stack jm-stack--tight">
+                    <div class="drift-stream__head">
+                      <h2 class="drift-stream__title">{formatDayHeading(entry.date)}</h2>
+                      <button
+                        type="button"
+                        class="jm-button jm-button--ghost"
+                        onClick={() => {
+                          store.setActiveDate(entry.date);
+                          store.setView('today');
+                          store.setPageMode('read');
+                        }}
+                      >
+                        Open page
+                      </button>
+                    </div>
+
+                    {entry.note && entry.note.trim() ? (
+                      <p class="drift-stream__excerpt">{entry.note.trim()}</p>
+                    ) : (
+                      <p class="drift-stream__excerpt jm-secondary-text">{entry.daySnapshot}</p>
                     )}
-                    <button
-                      type="button"
-                      class="jm-button jm-button--ghost"
-                      onClick={() => {
-                        store.setActiveDate(entry.date);
-                        store.setView('today');
-                        store.setPageMode('read');
-                      }}
-                    >
-                      Open page
-                    </button>
-                  </div>
-                </div>
 
-                {entry.note && entry.note.trim() ? (
-                  <p>{entry.note.trim()}</p>
-                ) : (
-                  <p class="jm-secondary-text">{entry.daySnapshot}</p>
-                )}
-
-                {tags.length > 0 && (
-                  <div class="jm-cluster">
-                    {tags.map((tag) => (
-                      <span key={tag} class="jm-tag">{tag}</span>
-                    ))}
-                  </div>
-                )}
-              </article>
-            );
-          })
+                    {metaItems.length > 0 && (
+                      <ul class="jm-meta">
+                        {metaItems.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </article>
+                </li>
+              );
+            })}
+          </ul>
         )}
-      </div>
+      </section>
     </div>
   );
 }

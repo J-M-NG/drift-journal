@@ -87,7 +87,7 @@ export function LookingBackView({ state }: LookingBackViewProps) {
 
       <section class="jm-section jm-stack jm-stack--tight" aria-label="Quiet patterns">
         <h2>Patterns</h2>
-        <ul class="drift-patterns-list">
+        <ul class="jm-list">
           {insights.map((line, i) => (
             <li key={i}>{line}</li>
           ))}
@@ -150,7 +150,7 @@ export function LookingBackView({ state }: LookingBackViewProps) {
         <div>
           <button
             type="button"
-            class="jm-button jm-button--secondary"
+            class="jm-button"
             onClick={() => downloadMarkdown('drift-weekly-digest.md', buildWeeklyDigestMarkdown(state.days))}
           >
             Download weekly digest (.md)
