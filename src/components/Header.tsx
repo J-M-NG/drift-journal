@@ -40,11 +40,10 @@ export function Header({
         </a>
 
         <nav class="jm-header__nav" aria-label="Primary">
-          <ul class="drift-nav-list">
+          <ul>
             {NAV_ITEMS.map((item) => (
               <li key={item.id}>
                 <a
-                  class="drift-nav-link"
                   href={`#${item.id}`}
                   aria-current={activeView === item.id ? 'page' : undefined}
                   onClick={(e) => {
@@ -60,7 +59,7 @@ export function Header({
             <li>
               <button
                 type="button"
-                class="jm-button jm-button--secondary drift-icon-btn"
+                class="jm-button jm-button--ghost drift-icon-btn"
                 aria-label="Open month calendar"
                 title="Month calendar"
                 onClick={onOpenCalendar}
@@ -77,7 +76,7 @@ export function Header({
             <li>
               <button
                 type="button"
-                class="jm-button jm-button--secondary drift-icon-btn"
+                class="jm-button jm-button--ghost drift-icon-btn"
                 aria-label="Open settings"
                 title="Settings"
                 onClick={onOpenSettings}
@@ -92,7 +91,7 @@ export function Header({
             <li>
               <button
                 type="button"
-                class="jm-button jm-button--secondary drift-icon-btn"
+                class="jm-button jm-button--ghost drift-icon-btn"
                 aria-pressed={theme === 'dark' ? 'true' : 'false'}
                 aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
                 title="Switch theme"

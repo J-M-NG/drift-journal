@@ -124,7 +124,7 @@ export function AskView({ state, store }: AskViewProps) {
         )}
       </section>
 
-      <section class="jm-stack" aria-label="Weekly reflection letter">
+      <section class="jm-section jm-stack" aria-label="Weekly reflection letter">
         <div class="drift-note-head">
           <div>
             <h2>{reflection.title}</h2>

@@ -54,7 +54,7 @@ export function LookingBackView({ state }: LookingBackViewProps) {
         </p>
       </header>
 
-      <dl class="jm-figures">
+      <dl class="jm-figures jm-figures--hero">
         <div>
           <dt>Days logged</dt>
           <dd class="jm-num">
@@ -85,7 +85,7 @@ export function LookingBackView({ state }: LookingBackViewProps) {
         </div>
       </dl>
 
-      <section class="jm-stack jm-stack--tight" aria-label="Quiet patterns">
+      <section class="jm-section jm-stack jm-stack--tight" aria-label="Quiet patterns">
         <h2>Patterns</h2>
         <ul class="drift-patterns-list">
           {insights.map((line, i) => (
@@ -94,53 +94,55 @@ export function LookingBackView({ state }: LookingBackViewProps) {
         </ul>
       </section>
 
-      <figure class="jm-chart">
-        <figcaption class="jm-chart__title">Energy check-ins</figcaption>
-        <p class="jm-chart__note">Count of logged days by word</p>
-        {sortedMoods.length > 0 ? (
-          <ul class="jm-bars">
-            {sortedMoods.map(([mood, count]) => {
-              const pct = Math.round((count / maxMoodCount) * 100);
-              return (
-                <li key={mood} style={{ '--jm-bar': `${pct}%` }}>
-                  <span>{mood}</span>
-                  <span class="jm-bars__track">
-                    <span class="jm-bars__fill" />
-                  </span>
-                  <span class="jm-bars__value jm-num">{count}</span>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p class="jm-secondary-text">No energy check-ins recorded yet.</p>
-        )}
-      </figure>
+      <section class="jm-section jm-stack jm-stack--loose" aria-label="Distributions">
+        <figure class="jm-chart">
+          <figcaption class="jm-chart__title">Energy check-ins</figcaption>
+          <p class="jm-chart__note">Count of logged days by word</p>
+          {sortedMoods.length > 0 ? (
+            <ul class="jm-bars">
+              {sortedMoods.map(([mood, count]) => {
+                const pct = Math.round((count / maxMoodCount) * 100);
+                return (
+                  <li key={mood} style={{ '--jm-bar': `${pct}%` }}>
+                    <span>{mood}</span>
+                    <span class="jm-bars__track">
+                      <span class="jm-bars__fill" />
+                    </span>
+                    <span class="jm-bars__value jm-num">{count}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p class="jm-secondary-text">No energy check-ins recorded yet.</p>
+          )}
+        </figure>
 
-      <figure class="jm-chart">
-        <figcaption class="jm-chart__title">Evening tags</figcaption>
-        <p class="jm-chart__note">Most frequent tags across logged days</p>
-        {sortedTags.length > 0 ? (
-          <ul class="jm-bars">
-            {sortedTags.map(([tag, count]) => {
-              const pct = Math.round((count / maxTagCount) * 100);
-              return (
-                <li key={tag} style={{ '--jm-bar': `${pct}%` }}>
-                  <span>{tag}</span>
-                  <span class="jm-bars__track">
-                    <span class="jm-bars__fill" />
-                  </span>
-                  <span class="jm-bars__value jm-num">{count}</span>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p class="jm-secondary-text">No evening tags recorded yet.</p>
-        )}
-      </figure>
+        <figure class="jm-chart">
+          <figcaption class="jm-chart__title">Evening tags</figcaption>
+          <p class="jm-chart__note">Most frequent tags across logged days</p>
+          {sortedTags.length > 0 ? (
+            <ul class="jm-bars">
+              {sortedTags.map(([tag, count]) => {
+                const pct = Math.round((count / maxTagCount) * 100);
+                return (
+                  <li key={tag} style={{ '--jm-bar': `${pct}%` }}>
+                    <span>{tag}</span>
+                    <span class="jm-bars__track">
+                      <span class="jm-bars__fill" />
+                    </span>
+                    <span class="jm-bars__value jm-num">{count}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p class="jm-secondary-text">No evening tags recorded yet.</p>
+          )}
+        </figure>
+      </section>
 
-      <section class="jm-stack jm-stack--tight" aria-label="Weekly digest">
+      <section class="jm-section jm-stack jm-stack--tight" aria-label="Weekly digest">
         <h2>Weekly digest</h2>
         <p class="jm-secondary-text">
           Download a single Monday-to-Sunday summary note for Obsidian or your archive.
