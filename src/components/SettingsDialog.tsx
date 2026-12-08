@@ -258,7 +258,7 @@ export function SettingsDialog({ open, state, store, onClose }: SettingsDialogPr
           ) : state.user ? (
             <div class="jm-stack">
               <div class="jm-cluster">
-                <span class="jm-tag jm-tag--success">Connected</span>
+                <span class="jm-status jm-status--success">Connected</span>
                 <span>{state.user.email || 'Signed in'}</span>
               </div>
               <div>
@@ -297,7 +297,7 @@ export function SettingsDialog({ open, state, store, onClose }: SettingsDialogPr
                 <dt>Spotify</dt>
                 <dd>
                   <div class="jm-cluster">
-                    <span class={`jm-tag ${connectors.spotifyConnected ? 'jm-tag--success' : connectors.spotify ? 'jm-tag--info' : ''}`}>
+                    <span class={`jm-status ${connectors.spotifyConnected ? 'jm-status--success' : connectors.spotify ? 'jm-status--info' : ''}`}>
                       {connectors.spotifyConnected ? 'Connected' : connectors.spotify ? 'Ready' : 'Demo'}
                     </span>
                     {connectors.spotify && !connectors.spotifyConnected && (
@@ -325,11 +325,11 @@ export function SettingsDialog({ open, state, store, onClose }: SettingsDialogPr
               </div>
               <div class="jm-summary-list__row">
                 <dt>Google Calendar</dt>
-                <dd><span class={`jm-tag ${connectors.googleCalendar ? 'jm-tag--success' : ''}`}>{connectors.googleCalendar ? 'Ready' : 'Planned'}</span></dd>
+                <dd><span class={`jm-status ${connectors.googleCalendar ? 'jm-status--success' : ''}`}>{connectors.googleCalendar ? 'Ready' : 'Planned'}</span></dd>
               </div>
               <div class="jm-summary-list__row">
                 <dt>Apple Health Shortcut</dt>
-                <dd><span class={`jm-tag ${connectors.appleHealthShortcut ? 'jm-tag--success' : ''}`}>{connectors.appleHealthShortcut ? 'Ready' : 'Planned'}</span></dd>
+                <dd><span class={`jm-status ${connectors.appleHealthShortcut ? 'jm-status--success' : ''}`}>{connectors.appleHealthShortcut ? 'Ready' : 'Planned'}</span></dd>
               </div>
             </dl>
             {spotifyFeedback && <p class="jm-secondary-text">{spotifyFeedback}</p>}
@@ -340,7 +340,7 @@ export function SettingsDialog({ open, state, store, onClose }: SettingsDialogPr
           <h3>Privacy PIN lock</h3>
           {pinEnabled ? (
             <div class="jm-cluster">
-              <span class="jm-tag jm-tag--success">Enabled</span>
+              <span class="jm-status jm-status--success">Enabled</span>
               <button type="button" class="jm-button jm-button--secondary" onClick={handleRemovePin}>
                 Remove PIN
               </button>

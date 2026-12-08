@@ -282,7 +282,7 @@ export function TodayView({ state, store, onOpenLightbox }: TodayViewProps) {
         </div>
 
         <div class="drift-masthead__controls">
-          <span class="jm-tag">{formatSavedStamp(day, isToday)}</span>
+          <span class="jm-secondary-text jm-num">{formatSavedStamp(day, isToday)}</span>
           <div class="drift-day-flip">
             <button
               type="button"
