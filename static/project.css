@@ -3,67 +3,18 @@
  * Design language: Modern Minimalist Journal (clean off-white & obsidian surfaces, Newsreader + DM Sans)
  */
 
-/* 1. Semantic surface & accent overrides (light & dark) */
+/* 1. Project-specific accent detail (light & dark) */
 :root {
-  --jm-radius-scale: 0.75;
-  --jm-colour-background: #fafafa;
-  --jm-colour-surface: #ffffff;
-  --jm-colour-surface-sunken: #f2f3f5;
-  --jm-colour-field: #ffffff;
-  --jm-colour-text: #111317;
-  --jm-colour-text-secondary: #525866;
-  --jm-colour-border: #e3e6ec;
-  --jm-colour-border-strong: #6c7382;
-  --jm-colour-accent: #181b22;
-  --jm-colour-accent-hover: #000000;
-  --jm-colour-accent-container: #eceff4;
-  --jm-colour-on-accent-container: #111317;
-  --jm-colour-on-accent: #ffffff;
-  --jm-colour-link: #181b22;
-  --jm-colour-link-hover: #000000;
-  --jm-colour-focus: #181b22;
   --drift-dot-accent: #c93b3b;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --jm-colour-background: #0d0e11;
-    --jm-colour-surface: #14161a;
-    --jm-colour-surface-sunken: #0a0b0d;
-    --jm-colour-field: #14161a;
-    --jm-colour-text: #f2f4f8;
-    --jm-colour-text-secondary: #a1a8b5;
-    --jm-colour-border: #252830;
-    --jm-colour-border-strong: #6b7280;
-    --jm-colour-accent: #f2f4f8;
-    --jm-colour-accent-hover: #ffffff;
-    --jm-colour-accent-container: #1f232b;
-    --jm-colour-on-accent-container: #f2f4f8;
-    --jm-colour-on-accent: #0d0e11;
-    --jm-colour-link: #f2f4f8;
-    --jm-colour-link-hover: #ffffff;
-    --jm-colour-focus: #f2f4f8;
     --drift-dot-accent: #f06e6e;
   }
 }
 
 :root[data-theme="dark"] {
-  --jm-colour-background: #0d0e11;
-  --jm-colour-surface: #14161a;
-  --jm-colour-surface-sunken: #0a0b0d;
-  --jm-colour-field: #14161a;
-  --jm-colour-text: #f2f4f8;
-  --jm-colour-text-secondary: #a1a8b5;
-  --jm-colour-border: #252830;
-  --jm-colour-border-strong: #6b7280;
-  --jm-colour-accent: #f2f4f8;
-  --jm-colour-accent-hover: #ffffff;
-  --jm-colour-accent-container: #1f232b;
-  --jm-colour-on-accent-container: #f2f4f8;
-  --jm-colour-on-accent: #0d0e11;
-  --jm-colour-link: #f2f4f8;
-  --jm-colour-link-hover: #ffffff;
-  --jm-colour-focus: #f2f4f8;
   --drift-dot-accent: #f06e6e;
 }
 
@@ -82,9 +33,9 @@
   gap: var(--jm-space-2);
   min-height: 2.5rem;
   padding: var(--jm-space-2) var(--jm-space-4);
-  border: var(--jm-border-width) solid var(--jm-colour-border);
+  border: var(--jm-border-width) solid var(--jm-hairline-strong);
   border-radius: var(--jm-radius-sm);
-  background-color: var(--jm-colour-surface);
+  background-color: var(--jm-tonal-fill);
   color: var(--jm-colour-text);
   font-family: var(--jm-font-family);
   font-size: var(--jm-font-size-sm);
@@ -98,8 +49,8 @@
 }
 
 .jm-chip:hover {
-  border-color: var(--jm-colour-border-strong);
-  background-color: var(--jm-colour-surface-sunken);
+  border-color: var(--jm-hairline-strong);
+  background-color: var(--jm-tonal-fill-hover);
 }
 
 .jm-chip:focus-visible {
@@ -197,8 +148,8 @@
 }
 
 .jm-calendar__day:hover {
-  border-color: var(--jm-colour-border-strong);
-  background-color: var(--jm-colour-surface-sunken);
+  border-color: var(--jm-hairline-strong);
+  background-color: var(--jm-tonal-fill);
 }
 
 .jm-calendar__day:focus-visible {
@@ -242,7 +193,7 @@
 
 .jm-calendar__preview {
   padding-top: var(--jm-space-3);
-  border-top: var(--jm-border-width) solid var(--jm-colour-border);
+  border-top: var(--jm-border-width) solid var(--jm-hairline);
 }
 
 /* 4. Header & navigation */
@@ -269,47 +220,6 @@
   border-radius: var(--jm-radius-pill);
   background-color: var(--drift-dot-accent);
   transform: translateY(-0.22em);
-}
-
-.drift-nav-list {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--jm-space-1);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.drift-nav-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.25rem;
-  padding: var(--jm-space-1) var(--jm-space-3);
-  border-radius: var(--jm-radius-sm);
-  color: var(--jm-colour-text-secondary);
-  text-decoration: none;
-  font-size: var(--jm-font-size-sm);
-  font-weight: var(--jm-font-weight-medium);
-  transition:
-    color var(--jm-duration-fast) var(--jm-ease-standard),
-    background-color var(--jm-duration-fast) var(--jm-ease-standard);
-}
-
-.drift-nav-link:hover {
-  color: var(--jm-colour-text);
-  background-color: var(--jm-colour-surface-sunken);
-}
-
-.drift-nav-link[aria-current="page"] {
-  color: var(--jm-colour-on-accent-container);
-  background-color: var(--jm-colour-accent-container);
-  font-weight: var(--jm-font-weight-semibold);
-}
-
-.drift-nav-link:focus-visible {
-  outline: var(--jm-focus-width) solid var(--jm-colour-focus);
-  outline-offset: var(--jm-focus-gap);
 }
 
 .drift-icon-btn {
@@ -340,7 +250,7 @@
   justify-content: space-between;
   gap: var(--jm-space-4);
   padding-bottom: var(--jm-space-4);
-  border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
+  border-bottom: var(--jm-border-width) solid var(--jm-hairline);
 }
 
 .drift-masthead__date {
@@ -406,9 +316,9 @@
   align-items: center;
   gap: var(--jm-space-2);
   padding: var(--jm-space-1) var(--jm-space-3);
-  border: var(--jm-border-width) solid var(--jm-colour-border);
+  border: var(--jm-border-width) solid var(--jm-hairline);
   border-radius: var(--jm-radius-sm);
-  background-color: var(--jm-colour-surface);
+  background-color: var(--jm-glass-card);
   color: var(--jm-colour-text-secondary);
   font-size: var(--jm-font-size-xs);
   font-variant-numeric: tabular-nums;
@@ -521,14 +431,15 @@
   color: var(--jm-colour-text);
 }
 
-/* Photo moment (single sunken surface) */
+/* Photo moment (single soft surface) */
 .drift-photo-box {
   display: grid;
   gap: var(--jm-space-3);
   padding: var(--jm-space-4);
   border-radius: var(--jm-radius-md);
-  background-color: var(--jm-colour-surface-sunken);
-  border: var(--jm-border-width) solid var(--jm-colour-border);
+  background-color: var(--jm-glass-card);
+  border: var(--jm-border-width) solid var(--jm-hairline);
+  box-shadow: var(--jm-shadow-sm);
 }
 
 .drift-photo-box__head {
@@ -598,9 +509,9 @@
   display: grid;
   gap: var(--jm-space-1);
   padding: var(--jm-space-1);
-  border: var(--jm-border-width) solid var(--jm-colour-border);
+  border: var(--jm-border-width) solid var(--jm-hairline);
   border-radius: var(--jm-radius-sm);
-  background-color: var(--jm-colour-surface);
+  background-color: var(--jm-glass-card);
   color: var(--jm-colour-text-secondary);
   font-size: var(--jm-font-size-xs);
   text-align: left;
@@ -608,7 +519,7 @@
 }
 
 .drift-contact-frame:hover {
-  border-color: var(--jm-colour-border-strong);
+  border-color: var(--jm-hairline-strong);
 }
 
 .drift-contact-frame:focus-visible {
@@ -631,7 +542,7 @@
 
 .drift-stream__entry {
   padding-bottom: var(--jm-space-4);
-  border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
+  border-bottom: var(--jm-border-width) solid var(--jm-hairline);
 }
 
 .drift-stream__entry:last-child {
@@ -671,9 +582,10 @@
 
 .drift-letter {
   padding: var(--jm-space-5);
-  border: var(--jm-border-width) solid var(--jm-colour-border);
+  border: var(--jm-border-width) solid var(--jm-hairline);
   border-radius: var(--jm-radius-md);
-  background-color: var(--jm-colour-surface);
+  background-color: var(--jm-glass-card);
+  box-shadow: var(--jm-shadow-sm);
 }
 
 .drift-letter__body {
@@ -718,8 +630,6 @@
 
 .drift-showcase__hero {
   max-width: 46rem;
-  padding-bottom: var(--jm-space-5);
-  border-bottom: var(--jm-border-width) solid var(--jm-colour-border);
 }
 
 .drift-showcase__title {
@@ -755,7 +665,7 @@
   justify-content: center;
   padding: var(--jm-space-4);
   background-color: var(--jm-colour-surface-sunken);
-  border: var(--jm-border-width) solid var(--jm-colour-border);
+  border: var(--jm-border-width) solid var(--jm-hairline);
   border-radius: var(--jm-radius-md);
 }
 
@@ -763,7 +673,7 @@
   display: block;
   width: 100%;
   height: 40rem;
-  border: var(--jm-border-width) solid var(--jm-colour-border);
+  border: var(--jm-border-width) solid var(--jm-hairline);
   border-radius: var(--jm-radius-sm);
   background-color: var(--jm-colour-background);
   transition: width var(--jm-duration-normal) var(--jm-ease-standard);
@@ -776,5 +686,5 @@
 .drift-decisions-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: var(--jm-space-4);
+  gap: var(--jm-space-5);
 }

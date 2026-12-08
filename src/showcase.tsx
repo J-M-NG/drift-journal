@@ -89,22 +89,22 @@ function ShowcaseApp() {
           </a>
 
           <nav class="jm-header__nav" aria-label="Showcase navigation">
-            <ul class="drift-nav-list">
+            <ul>
               <li>
-                <a class="drift-nav-link" href={PORTFOLIO_URL}>Portfolio</a>
+                <a href={PORTFOLIO_URL}>Portfolio</a>
               </li>
               <li>
-                <a class="drift-nav-link" href={REPO_URL} target="_blank" rel="noreferrer">
+                <a href={REPO_URL} target="_blank" rel="noreferrer">
                   GitHub
                 </a>
               </li>
               <li>
-                <a class="jm-button" href="./demo/">Try live demo</a>
+                <a href="./demo/">Live demo</a>
               </li>
               <li>
                 <button
                   type="button"
-                  class="jm-button jm-button--secondary drift-icon-btn"
+                  class="jm-button jm-button--ghost drift-icon-btn"
                   aria-pressed={theme === 'dark' ? 'true' : 'false'}
                   aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
                   title="Switch theme"
@@ -126,7 +126,7 @@ function ShowcaseApp() {
             <div class="jm-cluster">
               <span class="jm-tag">Personal project</span>
               <span class="jm-tag">Preact + TypeScript</span>
-              <span class="jm-tag">ui-kit v1.0.0</span>
+              <span class="jm-tag">ui-kit</span>
             </div>
             <h1 class="drift-showcase__title">A calm daily journal for people who rarely finish journals.</h1>
             <p class="drift-showcase__lead">
@@ -140,7 +140,7 @@ function ShowcaseApp() {
             </div>
           </section>
 
-          <section class="jm-stack" aria-label="Interactive screen showcase">
+          <section class="jm-section jm-stack" aria-label="Interactive screen showcase">
             <div class="drift-showcase__section-head">
               <div>
                 <h2>Interactive screen showcase</h2>
@@ -206,13 +206,13 @@ function ShowcaseApp() {
             </div>
           </section>
 
-          <section class="jm-stack" aria-label="System architecture">
+          <section class="jm-section jm-stack" aria-label="System architecture">
             <h2>System architecture</h2>
             <dl class="jm-summary-list jm-summary-list--no-actions">
               <div class="jm-summary-list__row">
                 <dt>Frontend &amp; design system</dt>
                 <dd>
-                  Preact with strict TypeScript on top of <strong>ui-kit v1.0.0</strong> (Newsreader + DM Sans, semantic <code>--jm-*</code> tokens, and 228/228 WCAG 2.2 AA contrast pairs passing in light and dark themes).
+                  Preact with strict TypeScript on top of <strong>ui-kit</strong> (Newsreader + DM Sans, semantic <code>--jm-*</code> tokens, soft glass-lite surfaces, and automated WCAG 2.2 AA contrast checks in light and dark themes).
                 </dd>
               </div>
               <div class="jm-summary-list__row">
@@ -230,51 +230,35 @@ function ShowcaseApp() {
             </dl>
           </section>
 
-          <section class="jm-stack" aria-label="Key design decisions">
+          <section class="jm-section jm-stack" aria-label="Key design decisions">
             <h2>Key design decisions</h2>
             <div class="drift-decisions-grid">
-              <article class="jm-panel">
-                <div class="jm-panel__header">
-                  <h3 class="jm-panel__title">Zero streaks or guilt</h3>
-                </div>
-                <div class="jm-panel__body">
-                  <p class="jm-secondary-text">
-                    Skipping a day leaves no broken counter. Returning to the journal always starts calmly from today.
-                  </p>
-                </div>
+              <article class="jm-stack jm-stack--tight">
+                <h3>Zero streaks or guilt</h3>
+                <p class="jm-secondary-text">
+                  Skipping a day leaves no broken counter. Returning to the journal always starts calmly from today.
+                </p>
               </article>
 
-              <article class="jm-panel">
-                <div class="jm-panel__header">
-                  <h3 class="jm-panel__title">Demo Mode first</h3>
-                </div>
-                <div class="jm-panel__body">
-                  <p class="jm-secondary-text">
-                    Every AI and retrieval endpoint shares deterministic local fallbacks so visitors can test the full product without OAuth or API keys.
-                  </p>
-                </div>
+              <article class="jm-stack jm-stack--tight">
+                <h3>Demo Mode first</h3>
+                <p class="jm-secondary-text">
+                  Every AI and retrieval endpoint shares deterministic local fallbacks so visitors can test the full product without OAuth or API keys.
+                </p>
               </article>
 
-              <article class="jm-panel">
-                <div class="jm-panel__header">
-                  <h3 class="jm-panel__title">Private by default</h3>
-                </div>
-                <div class="jm-panel__body">
-                  <p class="jm-secondary-text">
-                    Daily photo moments stay strictly private, and Supabase queries enforce per-user isolation via row-level security and <code>security invoker</code> vector RPCs.
-                  </p>
-                </div>
+              <article class="jm-stack jm-stack--tight">
+                <h3>Private by default</h3>
+                <p class="jm-secondary-text">
+                  Daily photo moments stay strictly private, and Supabase queries enforce per-user isolation via row-level security and <code>security invoker</code> vector RPCs.
+                </p>
               </article>
 
-              <article class="jm-panel">
-                <div class="jm-panel__header">
-                  <h3 class="jm-panel__title">Portable Markdown</h3>
-                </div>
-                <div class="jm-panel__body">
-                  <p class="jm-secondary-text">
-                    Any single day, full archive, or Monday-to-Sunday weekly digest exports cleanly to Markdown for Obsidian or local backups.
-                  </p>
-                </div>
+              <article class="jm-stack jm-stack--tight">
+                <h3>Portable Markdown</h3>
+                <p class="jm-secondary-text">
+                  Any single day, full archive, or Monday-to-Sunday weekly digest exports cleanly to Markdown for Obsidian or local backups.
+                </p>
               </article>
             </div>
           </section>
