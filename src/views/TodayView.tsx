@@ -236,8 +236,8 @@ export function TodayView({ state, store, onOpenLightbox }: TodayViewProps) {
           ))}
           <button
             type="button"
-            class="jm-chip"
-            aria-pressed={customPromptId === prompt.id ? 'true' : 'false'}
+            class="jm-button jm-button--ghost"
+            aria-expanded={customPromptId === prompt.id ? 'true' : 'false'}
             onClick={() => {
               setCustomPromptId((curr) => (curr === prompt.id ? null : prompt.id));
               setCustomValue('');
@@ -256,7 +256,7 @@ export function TodayView({ state, store, onOpenLightbox }: TodayViewProps) {
               value={customValue}
               onInput={(e) => setCustomValue((e.target as HTMLInputElement).value)}
             />
-            <button type="submit" class="jm-button jm-button--secondary">Add</button>
+            <button type="submit" class="jm-button jm-button--tonal">Add</button>
           </form>
         )}
       </fieldset>
@@ -274,7 +274,7 @@ export function TodayView({ state, store, onOpenLightbox }: TodayViewProps) {
 
       <header class="drift-masthead">
         <div class="drift-masthead__date">
-          <span class="drift-masthead__num">{String(dayNum).padStart(2, '0')}</span>
+          <span class="drift-masthead__num">{dayNum}</span>
           <div class="drift-masthead__meta">
             <h1 class="drift-masthead__weekday">{weekdayName}</h1>
             <p class="drift-masthead__month">{monthYearLabel}</p>
@@ -286,7 +286,7 @@ export function TodayView({ state, store, onOpenLightbox }: TodayViewProps) {
           <div class="drift-day-flip">
             <button
               type="button"
-              class="jm-button jm-button--secondary drift-icon-btn"
+              class="jm-button jm-button--ghost drift-icon-btn"
               aria-label="Previous day"
               title="Previous day"
               onClick={() => store.setActiveDate(shiftDay(day.date, -1))}
@@ -295,7 +295,7 @@ export function TodayView({ state, store, onOpenLightbox }: TodayViewProps) {
             </button>
             <button
               type="button"
-              class="jm-button jm-button--secondary drift-icon-btn"
+              class="jm-button jm-button--ghost drift-icon-btn"
               aria-label="Next day"
               title="Next day"
               onClick={() => store.setActiveDate(shiftDay(day.date, 1))}
@@ -307,7 +307,7 @@ export function TodayView({ state, store, onOpenLightbox }: TodayViewProps) {
       </header>
 
       {moments.length > 0 && (
-        <ul class="drift-moments" aria-label="Today's moments">
+        <ul class="drift-moments" aria-label="Today's signals">
           {moments.map((m, idx) => (
             <li key={`${m.kind}-${idx}`} class="drift-moment">
               <span class="drift-moment__icon">{MOMENT_ICONS[m.kind] || MOMENT_ICONS.event}</span>
@@ -318,63 +318,69 @@ export function TodayView({ state, store, onOpenLightbox }: TodayViewProps) {
       )}
 
       {state.pageMode === 'read' ? (
-        <section class="jm-stack jm-stack--loose" aria-label="Finished diary page">
-          {prompts.some((p) => (day.answers?.[p.id] || []).length > 0) ? (
-            <dl class="jm-summary-list jm-summary-list--no-actions">
-              {prompts.map((p) => {
-                const ans = day.answers?.[p.id] || [];
-                if (ans.length === 0) return null;
-                return (
-                  <div key={p.id} class="jm-summary-list__row">
-                    <dt>{p.question}</dt>
-                    <dd><strong>{ans.join(', ')}</strong></dd>
-                  </div>
-                );
-              })}
-            </dl>
-          ) : (
-            <p class="jm-secondary-text">No check-in taps recorded for this page yet.</p>
-          )}
+        <div class="jm-stack jm-stack--loose" aria-label="Finished diary page">
+          <section class="jm-section jm-stack" aria-label="Check-in summary">
+            {prompts.some((p) => (day.answers?.[p.id] || []).length > 0) ? (
+              <dl class="jm-summary-list jm-summary-list--no-actions">
+                {prompts.map((p) => {
+                  const ans = day.answers?.[p.id] || [];
+                  if (ans.length === 0) return null;
+                  return (
+                    <div key={p.id} class="jm-summary-list__row">
+                      <dt>{p.question}</dt>
+                      <dd>{ans.join(', ')}</dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            ) : (
+              <p class="jm-secondary-text">No check-in taps recorded for this page yet.</p>
+            )}
+          </section>
 
           {day.note && day.note.trim() && (
-            <blockquote class="drift-quote">{day.note.trim()}</blockquote>
+            <section class="jm-section jm-stack jm-stack--tight" aria-label="Daily note">
+              <p class="drift-note-prose">{day.note.trim()}</p>
+            </section>
           )}
 
           {(day.eveningTags || []).length > 0 && (
-            <div class="jm-cluster">
+            <ul class="jm-meta" aria-label="Evening tags">
               {day.eveningTags.map((tag) => (
-                <span key={tag} class="jm-tag">{tag}</span>
+                <li key={tag}>{tag}</li>
               ))}
-            </div>
+            </ul>
           )}
 
           {day.photo && (
-            <figure class="drift-photo-box">
-              <button
-                type="button"
-                class="drift-photo-thumb-btn"
-                aria-label="Open full-size photo"
-                onClick={() => onOpenLightbox(day)}
-              >
-                <img
-                  class="drift-photo-thumb"
-                  src={day.photo.dataUrl}
-                  alt={day.photo.caption || 'Daily photo moment'}
-                />
-              </button>
-              <figcaption class="jm-secondary-text jm-num">
-                {day.date} · {day.photo.capturedAt}
-              </figcaption>
-            </figure>
+            <section class="jm-section" aria-label="Daily photo moment">
+              <figure class="drift-photo-figure">
+                <button
+                  type="button"
+                  class="drift-photo-thumb-btn"
+                  aria-label="Open full-size photo"
+                  onClick={() => onOpenLightbox(day)}
+                >
+                  <img
+                    class="drift-photo-thumb"
+                    src={day.photo.dataUrl}
+                    alt={day.photo.caption || 'Daily photo moment'}
+                  />
+                </button>
+                <figcaption class="jm-secondary-text jm-num">
+                  {day.date} · {day.photo.capturedAt}
+                </figcaption>
+              </figure>
+            </section>
           )}
 
-          <div class="drift-actions">
+          <div class="jm-section drift-actions">
             <button type="button" class="jm-button" onClick={() => store.setPageMode('edit')}>
               Edit page
             </button>
             <button
               type="button"
-              class="jm-button jm-button--secondary"
+              class="jm-button jm-button--ghost"
               onClick={() => downloadMarkdown(`drift-${day.date}.md`, entryToMarkdown(day))}
             >
               Export .md
@@ -382,7 +388,7 @@ export function TodayView({ state, store, onOpenLightbox }: TodayViewProps) {
             {!isToday && (
               <button
                 type="button"
-                class="jm-button jm-button--secondary"
+                class="jm-button jm-button--ghost"
                 onClick={() => {
                   store.setActiveDate(TODAY_DATE);
                   store.setPageMode('edit');
@@ -392,107 +398,111 @@ export function TodayView({ state, store, onOpenLightbox }: TodayViewProps) {
               </button>
             )}
           </div>
-        </section>
+        </div>
       ) : (
-        <section class="jm-stack jm-stack--loose" aria-label="Tap check-in">
-          <div class="drift-ritual-bar">
-            <div class="drift-ritual-progress">
-              <span class="jm-secondary-text jm-num">{answeredCount} / {totalPrompts}</span>
-              <span class="drift-ritual-track" aria-hidden="true">
-                <span class="drift-ritual-fill" style={{ width: `${progressPct}%` }} />
-              </span>
-            </div>
-            <button
-              type="button"
-              class="jm-chip"
-              aria-pressed={state.focusMode ? 'true' : 'false'}
-              onClick={() => store.toggleFocusMode()}
-            >
-              {state.focusMode ? 'Show all' : 'Focus mode'}
-            </button>
-          </div>
-
-          <div class="drift-prompts__list">
-            {state.focusMode && totalPrompts > 0 ? (
-              <>
-                {renderPromptFieldset(
-                  prompts[focusIndex],
-                  `Question ${focusIndex + 1} of ${totalPrompts}`
-                )}
-                <div class="drift-focus-nav">
-                  <button
-                    type="button"
-                    class="jm-button jm-button--secondary"
-                    disabled={focusIndex === 0}
-                    onClick={() => store.setFocusIndex(focusIndex - 1)}
-                  >
-                    Previous
-                  </button>
-                  <button
-                    type="button"
-                    class="jm-button jm-button--secondary"
-                    disabled={focusIndex >= totalPrompts - 1}
-                    onClick={() => store.setFocusIndex(focusIndex + 1)}
-                  >
-                    Next question
-                  </button>
-                </div>
-              </>
-            ) : (
-              prompts.map((p) => renderPromptFieldset(p))
-            )}
-          </div>
-
-          <details class="jm-details">
-            <summary>More tags{tagCount > 0 ? ` (${tagCount} selected)` : ''}</summary>
-            <div class="jm-details__text">
-              <div class="jm-chip-group" role="group" aria-label="Evening tags">
-                {EVENING_TAG_OPTIONS.map((tag) => (
-                  <button
-                    key={tag}
-                    type="button"
-                    class="jm-chip"
-                    aria-pressed={(day.eveningTags || []).includes(tag) ? 'true' : 'false'}
-                    onClick={() => toggleEveningTag(tag)}
-                  >
-                    {tag}
-                  </button>
-                ))}
+        <div class="jm-stack jm-stack--loose" aria-label="Tap check-in">
+          <section class="jm-section jm-stack" aria-label="Check-in prompts">
+            <div class="drift-ritual-bar">
+              <div class="drift-ritual-progress">
+                <span class="jm-secondary-text jm-num">{answeredCount} / {totalPrompts}</span>
+                <span class="drift-ritual-track" aria-hidden="true">
+                  <span class="drift-ritual-fill" style={{ width: `${progressPct}%` }} />
+                </span>
               </div>
-            </div>
-          </details>
-
-          <div class="jm-field">
-            <div class="drift-note-head">
-              <label class="jm-label" for="daily-note">Quick note (optional)</label>
               <button
                 type="button"
                 class="jm-button jm-button--ghost"
-                onClick={handleDictate}
-                disabled={dictating}
+                aria-pressed={state.focusMode ? 'true' : 'false'}
+                onClick={() => store.toggleFocusMode()}
               >
-                {dictating ? 'Listening...' : 'Dictate'}
+                {state.focusMode ? 'Show all' : 'One by one'}
               </button>
             </div>
-            <textarea
-              class="jm-textarea drift-note-input"
-              id="daily-note"
-              placeholder="One honest line about today, or leave it blank."
-              value={day.note}
-              onInput={(e) => {
-                const value = (e.target as HTMLTextAreaElement).value;
-                store.updateDay(day.date, {
-                  note: value,
-                  savedAt: new Date().toISOString()
-                });
-              }}
-            />
-          </div>
 
-          <section class="drift-photo-box" aria-label="Private daily photo moment">
-            <div class="drift-photo-box__head">
+            <div class="drift-prompts__list">
+              {state.focusMode && totalPrompts > 0 ? (
+                <>
+                  {renderPromptFieldset(
+                    prompts[focusIndex],
+                    `Question ${focusIndex + 1} of ${totalPrompts}`
+                  )}
+                  <div class="drift-focus-nav">
+                    <button
+                      type="button"
+                      class="jm-button jm-button--ghost"
+                      disabled={focusIndex === 0}
+                      onClick={() => store.setFocusIndex(focusIndex - 1)}
+                    >
+                      Previous
+                    </button>
+                    <button
+                      type="button"
+                      class="jm-button jm-button--tonal"
+                      disabled={focusIndex >= totalPrompts - 1}
+                      onClick={() => store.setFocusIndex(focusIndex + 1)}
+                    >
+                      Next question
+                    </button>
+                  </div>
+                </>
+              ) : (
+                prompts.map((p) => renderPromptFieldset(p))
+              )}
+            </div>
+          </section>
+
+          <section class="jm-section jm-stack" aria-label="Note and tags">
+            <div class="jm-field">
+              <div class="drift-section-head">
+                <label class="jm-label" for="daily-note">Quick note (optional)</label>
+                <button
+                  type="button"
+                  class="jm-button jm-button--ghost"
+                  onClick={handleDictate}
+                  disabled={dictating}
+                >
+                  {dictating ? 'Listening...' : 'Dictate'}
+                </button>
+              </div>
+              <textarea
+                class="jm-textarea drift-note-input"
+                id="daily-note"
+                placeholder="One honest line about today, or leave it blank."
+                value={day.note}
+                onInput={(e) => {
+                  const value = (e.target as HTMLTextAreaElement).value;
+                  store.updateDay(day.date, {
+                    note: value,
+                    savedAt: new Date().toISOString()
+                  });
+                }}
+              />
+            </div>
+
+            <details class="jm-details">
+              <summary>Evening tags{tagCount > 0 ? ` (${tagCount} selected)` : ''}</summary>
+              <div class="jm-details__text">
+                <div class="jm-chip-group" role="group" aria-label="Evening tags">
+                  {EVENING_TAG_OPTIONS.map((tag) => (
+                    <button
+                      key={tag}
+                      type="button"
+                      class="jm-chip"
+                      aria-pressed={(day.eveningTags || []).includes(tag) ? 'true' : 'false'}
+                      onClick={() => toggleEveningTag(tag)}
+                    >
+                      {tag}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </details>
+          </section>
+
+          <section class="jm-section jm-stack" aria-label="Private daily photo moment">
+            <div class="drift-section-head">
               <div>
-                <h2 class="jm-panel__title">Daily photo moment</h2>
+                <h2>Daily photo moment</h2>
                 <p class="jm-secondary-text jm-num">
                   Random ping at {day.pingTime} · strictly private
                 </p>
@@ -511,7 +521,7 @@ export function TodayView({ state, store, onOpenLightbox }: TodayViewProps) {
             </div>
 
             {day.photo ? (
-              <div class="jm-stack">
+              <figure class="drift-photo-figure">
                 <button
                   type="button"
                   class="drift-photo-thumb-btn"
@@ -525,19 +535,21 @@ export function TodayView({ state, store, onOpenLightbox }: TodayViewProps) {
                   />
                 </button>
                 <div class="jm-cluster">
-                  <span class="jm-secondary-text jm-num">Captured at {day.photo.capturedAt}</span>
+                  <figcaption class="jm-secondary-text jm-num">
+                    Captured at {day.photo.capturedAt}
+                  </figcaption>
                   <button
                     type="button"
-                    class="jm-button jm-button--secondary"
+                    class="jm-button jm-button--ghost"
                     onClick={() => store.updateDay(day.date, { photo: null })}
                   >
                     Remove photo
                   </button>
                 </div>
-              </div>
+              </figure>
             ) : (
               <div class="jm-cluster">
-                <label class="jm-button jm-button--secondary">
+                <label class="jm-button jm-button--tonal">
                   Add photo
                   <input
                     type="file"
@@ -557,9 +569,11 @@ export function TodayView({ state, store, onOpenLightbox }: TodayViewProps) {
             )}
           </section>
 
-          <SignalEditor day={day} store={store} isGenerating={state.isGeneratingPrompts} />
+          <section class="jm-section" aria-label="Demo signals">
+            <SignalEditor day={day} store={store} isGenerating={state.isGeneratingPrompts} />
+          </section>
 
-          <div class="drift-actions">
+          <div class="jm-section drift-actions">
             <button
               type="button"
               class="jm-button"
@@ -572,13 +586,13 @@ export function TodayView({ state, store, onOpenLightbox }: TodayViewProps) {
             </button>
             <button
               type="button"
-              class="jm-button jm-button--secondary"
+              class="jm-button jm-button--ghost"
               onClick={() => downloadMarkdown(`drift-${day.date}.md`, entryToMarkdown(day))}
             >
               Export .md
             </button>
           </div>
-        </section>
+        </div>
       )}
     </div>
   );

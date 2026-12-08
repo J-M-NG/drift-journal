@@ -55,7 +55,7 @@ export function AskView({ state, store }: AskViewProps) {
       <header class="jm-stack jm-stack--tight">
         <h1>Ask your journal</h1>
         <p class="jm-secondary-text">
-          Search across your past notes, moods, and daily signals, or read a quiet weekly reflection letter.
+          Search across your past notes, moods, and daily signals, or read your weekly reflection letter.
         </p>
       </header>
 
@@ -80,52 +80,57 @@ export function AskView({ state, store }: AskViewProps) {
           </button>
         </form>
 
-        <div class="jm-chip-group" aria-label="Suggested questions">
+        <ul class="jm-list" aria-label="Suggested questions">
           {STARTER_QUESTIONS.map((q) => (
-            <button
-              key={q}
-              type="button"
-              class="jm-chip"
-              onClick={() => runAsk(q)}
-            >
-              {q}
-            </button>
+            <li key={q}>
+              <button
+                type="button"
+                class="drift-text-trigger"
+                onClick={() => runAsk(q)}
+              >
+                {q}
+              </button>
+            </li>
           ))}
-        </div>
+        </ul>
 
         {result && (
-          <article class="jm-panel jm-stack" aria-live="polite">
-            <div class="jm-panel__header">
-              <h2 class="jm-panel__title">{result.query}</h2>
-              <span class="jm-secondary-text">{result.source === 'gemini' ? 'Memory AI' : 'Local recall'}</span>
+          <article class="jm-section jm-stack" aria-live="polite">
+            <div class="drift-section-head">
+              <h2>{result.query}</h2>
+              <span class="jm-secondary-text">
+                {result.source === 'gemini' ? 'Memory AI' : 'Local recall'}
+              </span>
             </div>
-            <div class="jm-panel__body jm-stack">
-              <p style={{ whiteSpace: 'pre-line', margin: 0 }}>{result.answer}</p>
-              {result.citations.length > 0 && (
-                <div class="jm-stack jm-stack--tight">
-                  <p class="jm-secondary-text">Referenced pages:</p>
-                  <div class="drift-citation-list">
-                    {result.citations.map((c) => (
+
+            <p class="drift-recall-body">{result.answer}</p>
+
+            {result.citations.length > 0 && (
+              <div class="jm-stack jm-stack--tight">
+                <p class="jm-secondary-text">Referenced pages</p>
+                <ul class="jm-list">
+                  {result.citations.map((c) => (
+                    <li key={c.date}>
                       <button
-                        key={c.date}
                         type="button"
-                        class="jm-button jm-button--secondary"
+                        class="drift-text-trigger"
                         onClick={() => openCitedDay(c.date)}
                       >
                         {formatDayHeading(c.date)}
                         {c.mood && c.mood !== 'Unmarked' ? ` (${c.mood})` : ''}
                       </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
+                      {c.snippet && <p class="jm-secondary-text">{c.snippet}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </article>
         )}
       </section>
 
       <section class="jm-section jm-stack" aria-label="Weekly reflection letter">
-        <div class="drift-note-head">
+        <div class="drift-section-head">
           <div>
             <h2>{reflection.title}</h2>
             <p class="jm-secondary-text">
@@ -134,7 +139,7 @@ export function AskView({ state, store }: AskViewProps) {
           </div>
           <button
             type="button"
-            class="jm-button jm-button--secondary"
+            class="jm-button jm-button--ghost"
             disabled={isWritingLetter}
             onClick={handleGenerateLetter}
           >
@@ -143,7 +148,7 @@ export function AskView({ state, store }: AskViewProps) {
         </div>
 
         <article class="drift-letter">
-          <p class="drift-letter__body" style={{ margin: 0 }}>{reflection.letter}</p>
+          <p class="drift-letter__body">{reflection.letter}</p>
         </article>
       </section>
     </div>

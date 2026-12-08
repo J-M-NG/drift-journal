@@ -169,7 +169,7 @@ export function SignalEditor({ day, store, isGenerating }: SignalEditorProps) {
           </div>
 
           <div class="jm-cluster">
-            <button type="submit" class="jm-button jm-button--secondary" disabled={isGenerating}>
+            <button type="submit" class="jm-button jm-button--tonal" disabled={isGenerating}>
               {isGenerating ? 'Refreshing prompts...' : 'Refresh check-in prompts'}
             </button>
           </div>

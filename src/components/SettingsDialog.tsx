@@ -249,7 +249,7 @@ export function SettingsDialog({ open, state, store, onClose }: SettingsDialogPr
           </form>
         </section>
 
-        <section class="jm-stack">
+        <section class="jm-section jm-stack">
           <h3>Account &amp; cloud sync</h3>
           {!state.supabaseConfigured ? (
             <p class="jm-secondary-text">
@@ -262,7 +262,7 @@ export function SettingsDialog({ open, state, store, onClose }: SettingsDialogPr
                 <span>{state.user.email || 'Signed in'}</span>
               </div>
               <div>
-                <button type="button" class="jm-button jm-button--secondary" onClick={() => signOutSupabase()}>
+                <button type="button" class="jm-button jm-button--ghost" onClick={() => signOutSupabase()}>
                   Sign out
                 </button>
               </div>
@@ -282,7 +282,7 @@ export function SettingsDialog({ open, state, store, onClose }: SettingsDialogPr
                 />
               </div>
               <div class="jm-cluster">
-                <button type="submit" class="jm-button">Send magic link</button>
+                <button type="submit" class="jm-button jm-button--tonal">Send magic link</button>
               </div>
               {syncFeedback && <p class="jm-secondary-text">{syncFeedback}</p>}
             </form>
@@ -290,7 +290,7 @@ export function SettingsDialog({ open, state, store, onClose }: SettingsDialogPr
         </section>
 
         {connectors && (
-          <section class="jm-stack">
+          <section class="jm-section jm-stack">
             <h3>Connectors</h3>
             <dl class="jm-summary-list jm-summary-list--no-actions">
               <div class="jm-summary-list__row">
@@ -303,7 +303,7 @@ export function SettingsDialog({ open, state, store, onClose }: SettingsDialogPr
                     {connectors.spotify && !connectors.spotifyConnected && (
                       <button
                         type="button"
-                        class="jm-button jm-button--secondary"
+                        class="jm-button jm-button--tonal"
                         disabled={spotifyBusy}
                         onClick={handleConnectSpotify}
                       >
@@ -313,7 +313,7 @@ export function SettingsDialog({ open, state, store, onClose }: SettingsDialogPr
                     {connectors.spotify && connectors.spotifyConnected && (
                       <button
                         type="button"
-                        class="jm-button jm-button--secondary"
+                        class="jm-button jm-button--tonal"
                         disabled={spotifyBusy}
                         onClick={handleSyncSpotify}
                       >
@@ -336,12 +336,12 @@ export function SettingsDialog({ open, state, store, onClose }: SettingsDialogPr
           </section>
         )}
 
-        <section class="jm-stack">
+        <section class="jm-section jm-stack">
           <h3>Privacy PIN lock</h3>
           {pinEnabled ? (
             <div class="jm-cluster">
               <span class="jm-status jm-status--success">Enabled</span>
-              <button type="button" class="jm-button jm-button--secondary" onClick={handleRemovePin}>
+              <button type="button" class="jm-button jm-button--ghost" onClick={handleRemovePin}>
                 Remove PIN
               </button>
             </div>
@@ -357,18 +357,18 @@ export function SettingsDialog({ open, state, store, onClose }: SettingsDialogPr
                 value={pinInput}
                 onInput={(e) => setPinInput((e.target as HTMLInputElement).value)}
               />
-              <button type="submit" class="jm-button jm-button--secondary">Set PIN</button>
+              <button type="submit" class="jm-button jm-button--tonal">Set PIN</button>
             </form>
           )}
           {pinFeedback && <p class="jm-secondary-text">{pinFeedback}</p>}
         </section>
 
-        <section class="jm-stack">
+        <section class="jm-section jm-stack">
           <h3>Export &amp; demo data</h3>
           <div class="jm-cluster">
             <button
               type="button"
-              class="jm-button jm-button--secondary"
+              class="jm-button jm-button--tonal"
               onClick={() => downloadMarkdown('drift-journal-export.md', allEntriesToMarkdown(state.days))}
             >
               Export all (.md)

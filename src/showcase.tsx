@@ -18,30 +18,49 @@ const SCREENS: ScreenSpec[] = [
   {
     id: 'today',
     label: 'Today',
-    headline: 'One-tap evening check-in without the blank page',
+    headline: 'One-tap check-in without the blank page',
     summary:
-      'Passive daily signals from sleep, calendar, and Spotify sit at the top as quiet context. Tap-first prompts adapt to your day, paired with an optional one-line note and a strictly private random-interval photo moment.'
+      'Sleep, calendar, and listening signals frame adaptive tap prompts, an optional one-line note, and a private photo moment.'
   },
   {
     id: 'past-days',
     label: 'Past days',
-    headline: 'Chronological stream and private photo contact sheet',
+    headline: 'Chronological stream and private contact sheet',
     summary:
-      'Browse previous entries in reverse chronological order, filter instantly by mood or evening tag, and open any day from the photo contact sheet into its full-page reading view.'
+      'Filter past entries by mood or evening tag and open any day from the photo contact sheet into its full reading page.'
   },
   {
     id: 'ask',
     label: 'Ask',
-    headline: 'Semantic recall and weekly editorial letters',
+    headline: 'Semantic recall and weekly reflection letters',
     summary:
-      'Ask natural-language questions across your journal history with clickable dated citations, or generate a calm weekly reflection letter grounded in your mood, notes, and passive signals.'
+      'Ask natural-language questions across your archive with clickable dated citations or read a weekly editorial letter.'
   },
   {
     id: 'looking-back',
     label: 'Looking back',
     headline: 'Quiet patterns with zero streaks or guilt',
     summary:
-      'Clean summary figures, energy and tag distributions, and cross-signal observations (such as how sleep or heavy meeting days align with mood), plus one-click Obsidian Markdown digest export.'
+      'Summary figures, energy and tag distributions, and cross-signal observations alongside Obsidian Markdown digest export.'
+  }
+];
+
+const DESIGN_DECISIONS: Array<{ title: string; detail: string }> = [
+  {
+    title: 'Zero streaks or guilt',
+    detail: 'Skipping a day leaves no broken counter; returning to the journal always starts calmly from today.'
+  },
+  {
+    title: 'Demo Mode first',
+    detail: 'Every AI and retrieval endpoint shares deterministic local fallbacks so the full product works without sign-in or API keys.'
+  },
+  {
+    title: 'Private by default',
+    detail: 'Daily photo moments stay strictly private, and Supabase queries enforce per-user isolation via row-level security and security invoker vector RPCs.'
+  },
+  {
+    title: 'Portable Markdown',
+    detail: 'Any single day, full archive, or Monday-to-Sunday weekly digest exports cleanly to Markdown for Obsidian or local backups.'
   }
 ];
 
@@ -101,22 +120,37 @@ function ShowcaseApp() {
               <li>
                 <a href="./demo/">Live demo</a>
               </li>
-              <li>
-                <button
-                  type="button"
-                  class="jm-button jm-button--ghost drift-icon-btn"
-                  aria-pressed={theme === 'dark' ? 'true' : 'false'}
-                  aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-                  title="Switch theme"
-                  onClick={handleToggleTheme}
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                  </svg>
-                </button>
-              </li>
             </ul>
           </nav>
+
+          <div class="drift-header__actions">
+            <button
+              type="button"
+              class="jm-button jm-button--ghost drift-icon-btn"
+              aria-pressed={theme === 'dark' ? 'true' : 'false'}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              title="Switch theme"
+              onClick={handleToggleTheme}
+            >
+              {theme === 'dark' ? (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="5" />
+                  <line x1="12" y1="1" x2="12" y2="3" />
+                  <line x1="12" y1="21" x2="12" y2="23" />
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                  <line x1="1" y1="12" x2="3" y2="12" />
+                  <line x1="21" y1="12" x2="23" y2="12" />
+                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                  <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+              )}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -130,50 +164,25 @@ function ShowcaseApp() {
             </ul>
             <h1 class="drift-showcase__title">A calm daily journal for people who rarely finish journals.</h1>
             <p class="drift-showcase__lead">
-              Drift replaces the blank page with passive signals from your day, tap-first prompts, a private random-interval photo moment, and semantic recall across past entries. Everything below runs live in browser Demo Mode with zero sign-in.
+              Passive daily signals, tap-first check-ins, and semantic recall running live below in browser Demo Mode with zero sign-in.
             </p>
             <div class="jm-cluster">
               <a class="jm-button" href="./demo/">Launch full Demo Mode</a>
-              <a class="jm-button jm-button--secondary" href={REPO_URL} target="_blank" rel="noreferrer">
+              <a class="jm-button jm-button--tonal" href={REPO_URL} target="_blank" rel="noreferrer">
                 View source on GitHub
               </a>
             </div>
           </section>
 
           <section class="jm-section jm-stack" aria-label="Interactive screen showcase">
-            <div class="drift-showcase__section-head">
-              <div>
-                <h2>Interactive screen showcase</h2>
-                <p class="jm-secondary-text">
-                  Switch views or resize to mobile. The preview below is the live Demo Mode app.
-                </p>
-              </div>
-              <div class="jm-cluster">
-                <div class="jm-chip-group" role="group" aria-label="Preview viewport">
-                  <button
-                    type="button"
-                    class="jm-chip"
-                    aria-pressed={viewport === 'desktop' ? 'true' : 'false'}
-                    onClick={() => setViewport('desktop')}
-                  >
-                    Desktop
-                  </button>
-                  <button
-                    type="button"
-                    class="jm-chip"
-                    aria-pressed={viewport === 'mobile' ? 'true' : 'false'}
-                    onClick={() => setViewport('mobile')}
-                  >
-                    Mobile
-                  </button>
-                </div>
-                <a class="jm-button jm-button--ghost" href={demoHref}>
-                  Open screen full-size
-                </a>
-              </div>
+            <div class="drift-section-head">
+              <h2>Interactive screen showcase</h2>
+              <a class="jm-button jm-button--ghost" href={demoHref}>
+                Open screen full-size
+              </a>
             </div>
 
-            <div class="jm-tabs">
+            <div class="drift-showcase__bar">
               <div class="jm-tabs__list" role="tablist" aria-label="Drift screens">
                 {SCREENS.map((screen) => (
                   <button
@@ -189,19 +198,38 @@ function ShowcaseApp() {
                 ))}
               </div>
 
-              <div class="jm-tabs__panel jm-stack" role="tabpanel">
-                <div class="drift-preview-shell">
-                  <iframe
-                    key={activeScreen}
-                    class={`drift-preview-frame ${viewport === 'mobile' ? 'drift-preview-frame--mobile' : ''}`}
-                    src={iframeSrc}
-                    title={`Drift ${currentScreen.label} live preview`}
-                  />
-                </div>
-                <div class="jm-stack jm-stack--tight">
-                  <h3>{currentScreen.headline}</h3>
-                  <p class="jm-secondary-text" style={{ maxWidth: '65ch' }}>{currentScreen.summary}</p>
-                </div>
+              <div class="drift-showcase__controls" role="group" aria-label="Preview viewport">
+                <button
+                  type="button"
+                  class="jm-tabs__tab"
+                  aria-pressed={viewport === 'desktop' ? 'true' : 'false'}
+                  onClick={() => setViewport('desktop')}
+                >
+                  Desktop
+                </button>
+                <button
+                  type="button"
+                  class="jm-tabs__tab"
+                  aria-pressed={viewport === 'mobile' ? 'true' : 'false'}
+                  onClick={() => setViewport('mobile')}
+                >
+                  Mobile
+                </button>
+              </div>
+            </div>
+
+            <div class="jm-stack" role="tabpanel">
+              <div class="drift-preview-stage">
+                <iframe
+                  key={activeScreen}
+                  class={`drift-preview-frame ${viewport === 'mobile' ? 'drift-preview-frame--mobile' : ''}`}
+                  src={iframeSrc}
+                  title={`Drift ${currentScreen.label} live preview`}
+                />
+              </div>
+              <div class="jm-stack jm-stack--tight">
+                <h3>{currentScreen.headline}</h3>
+                <p class="jm-secondary-text drift-showcase__caption">{currentScreen.summary}</p>
               </div>
             </div>
           </section>
@@ -212,7 +240,7 @@ function ShowcaseApp() {
               <div class="jm-summary-list__row">
                 <dt>Frontend &amp; design system</dt>
                 <dd>
-                  Preact with strict TypeScript on top of <strong>ui-kit</strong> (Newsreader + DM Sans, semantic <code>--jm-*</code> tokens, soft glass-lite surfaces, and automated WCAG 2.2 AA contrast checks in light and dark themes).
+                  Preact with strict TypeScript on top of <strong>ui-kit</strong> (Newsreader + DM Sans, semantic <code>--jm-*</code> tokens, canvas-first hierarchy, and automated WCAG 2.2 AA contrast checks in light and dark themes).
                 </dd>
               </div>
               <div class="jm-summary-list__row">
@@ -232,35 +260,14 @@ function ShowcaseApp() {
 
           <section class="jm-section jm-stack" aria-label="Key design decisions">
             <h2>Key design decisions</h2>
-            <div class="drift-decisions-grid">
-              <article class="jm-stack jm-stack--tight">
-                <h3>Zero streaks or guilt</h3>
-                <p class="jm-secondary-text">
-                  Skipping a day leaves no broken counter. Returning to the journal always starts calmly from today.
-                </p>
-              </article>
-
-              <article class="jm-stack jm-stack--tight">
-                <h3>Demo Mode first</h3>
-                <p class="jm-secondary-text">
-                  Every AI and retrieval endpoint shares deterministic local fallbacks so visitors can test the full product without OAuth or API keys.
-                </p>
-              </article>
-
-              <article class="jm-stack jm-stack--tight">
-                <h3>Private by default</h3>
-                <p class="jm-secondary-text">
-                  Daily photo moments stay strictly private, and Supabase queries enforce per-user isolation via row-level security and <code>security invoker</code> vector RPCs.
-                </p>
-              </article>
-
-              <article class="jm-stack jm-stack--tight">
-                <h3>Portable Markdown</h3>
-                <p class="jm-secondary-text">
-                  Any single day, full archive, or Monday-to-Sunday weekly digest exports cleanly to Markdown for Obsidian or local backups.
-                </p>
-              </article>
-            </div>
+            <ul class="jm-list">
+              {DESIGN_DECISIONS.map((item) => (
+                <li key={item.title}>
+                  <strong>{item.title}</strong>
+                  <p class="jm-secondary-text">{item.detail}</p>
+                </li>
+              ))}
+            </ul>
           </section>
         </div>
       </main>
